@@ -1,6 +1,6 @@
-# PDFsam Basic — Software Metrics Aggregator Dashboard (SEng5053)
+# PDFsam Basic, Software Metrics Aggregator Dashboard (SEng5053)
 
-Lightweight, **zero-Docker** tool-wrapping pipeline and interactive web dashboard for the **Software Metrics-Based Quality Assessment and Improvement** group project (SEng5053, 5th Year, 2026/2027 Semester I).
+Lightweight pipeline and interactive web dashboard for the **Software Metrics-Based Quality Assessment and Improvement** group project (SEng5053, 5th Year, 2026/2027 Semester I).
 
 ## Team Members
 | Name | Student ID |
@@ -33,20 +33,13 @@ Every metric is mapped to **4 GQM Goals (`G1–G4`) and 12 Questions**, benchmar
 
 ## Quick Start (Windows PowerShell)
 
-1. **Collect real metrics** (points to your local `pdfsam` clone):
-   ```powershell
-   cd "c:\Users\Yonat\Desktop\Software metrics\metrics-dashboard"
-   python collector/aggregate.py --repo "..\pdfsam" --v1 v5.4.5 --v2 v6.0.0
-   ```
-   *(Add `--skip-github` if running offline.)*
-
-2. **Launch the interactive dashboard:**
+1. **Launch the interactive dashboard:**
    ```powershell
    python server.py --repo "..\pdfsam" --v1 v5.4.5 --v2 v6.0.0 --port 8080
    ```
    Open **http://127.0.0.1:8080** in your browser. You can also click **Run Analysis** right inside the UI.
 
-3. **Optional — Populate Test Pass Rate & Line Coverage (`M15`, `M16`):**
+2. **Optional — Populate Test Pass Rate & Line Coverage (`M15`, `M16`):**
    Inside your local `pdfsam` clone (with `gettext` installed):
    ```powershell
    mvn test -B -Pno-headless-failing-tests org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent org.jacoco:jacoco-maven-plugin:0.8.12:report
