@@ -1,0 +1,28 @@
+ID,Category,Goal,Question,Metric,v5.4.5,v6.0.0,Delta,Unit,Tool,Benchmark,Status,Notes
+M01,Size & Complexity,G1,Q1.1,Lines of Code (Production SLOC),15646,16099,453,SLOC,cloc,">= 3,000 req.",good,"Excludes tests, .po translations, config, blank/comment lines."
+M02,Size & Complexity,G1,Q1.1,Cyclomatic Complexity (avg/method),1.55,1.56,0.01,CC/method,python-java-ast-analyzer,<= 5 good / <= 10 warn,good,Max method CC in v2: 19.
+M03,Size & Complexity,G1,Q1.1,Halstead Volume (total / avg),344843.99,357228.15,12384.16,bits,python-java-ast-analyzer,Lower = simpler,info,"v2 avg diff: 6.35, est. bugs: 119.08."
+M04,Size & Complexity,G1,Q1.2,Maintainability Index (avg),50.81,50.55,-0.26,0–100,python-java-ast-analyzer,>= 65 good / >= 40 warn,warn,Oman-Hagemeister normalized 0–100 scale.
+M05,Size & Complexity,G1,Q1.2,Function Points (Adjusted FP),2946.0,2958.0,12.0,FP,python-java-ast-analyzer,Size indicator,info,"IFPUG average weights (ILF=10, EIF=7, EI=4, EO=5, EQ=4) with neutral VAF=1.0 (GSCs assumed average=3)."
+M06,Object-Oriented,G1,Q1.3,Weighted Methods per Class (WMC avg),4.34,4.4,0.06,WMC/class,python-java-ast-analyzer,<= 20 good / <= 40 warn,good,Max WMC in v2: 78.
+M07,Object-Oriented,G1,Q1.3,Depth of Inheritance Tree (DIT max),5,5,0,depth,python-java-ast-analyzer,<= 3 good / <= 5 warn,warn,Avg DIT in v2: 1.54.
+M08,Object-Oriented,G1,Q1.3,Number of Children (NOC avg),0.18,0.18,0.0,children,python-java-ast-analyzer,<= 2 good / <= 5 warn,good,Max NOC in v2: 8.
+M09,Object-Oriented,G1,Q1.4,Coupling Between Objects (CBO avg),3.25,3.28,0.03,classes,python-java-ast-analyzer,<= 9 good / <= 14 warn,good,Max CBO in v2: 25.
+M10,Object-Oriented,G1,Q1.4,Response for a Class (RFC avg),10.3,10.54,0.24,methods,python-java-ast-analyzer,<= 30 good / <= 50 warn,good,Max RFC in v2: 199.
+M11,Object-Oriented,G1,Q1.4,Lack of Cohesion (LCOM* avg),0.246,0.251,0.005,0–1 norm,python-java-ast-analyzer,<= 0.5 good / <= 0.8 warn,good,"Henderson-Sellers normalized LCOM* (0 = cohesive, 1 = low cohesion)."
+M12,Quality,G2,Q2.1,Defect Density (closed bugs / KSLOC),,2.92,,bugs/KSLOC,gh-cli / github-rest-api,<= 1.0 good / <= 5.0 warn,warn,Total (incl. open bugs): 3.04/KSLOC.
+M13,Quality,G2,Q2.1,Mean Time to Repair (MTTR),,38.4,,days,gh-cli / github-rest-api,<= 7d good / <= 30d warn,risk,Median MTTR: 1.0 days (sample n=47).
+M14,Quality,G2,Q2.1,Defect Removal Efficiency (DRE proxy),,95.92,,%,gh-cli / github-rest-api,>= 85% good / >= 70% warn,good,Computed as Closed Bugs / (Closed + Open Bugs) since internal pre-release QA defect counts are not public.
+M15,Quality,G2,Q2.2,Test Coverage (Line %),,53.42,,%,maven-surefire / jacoco,>= 80% good / >= 60% warn,risk,JaCoCo XML parsed across 17 modules. Branch coverage: 43.33%.
+M16,Quality,G2,Q2.2,Test Pass Rate,,90.16,,%,maven-surefire / jacoco,>= 98% good / >= 90% warn,warn,Surefire suites parsed: 200 (715/793 passed).
+M17,Quality,G2,Q2.3,Code Duplication,7.77,7.89,0.12,%,python-java-ast-analyzer,<= 3.0% good / <= 5.0% warn,risk,v2 duplicated lines: 769 across 45 files.
+M18,Requirements Change,G3,Q3.1,Requirements Volatility,,0.0,,%,gh-cli / github-rest-api,<= 15% good / <= 30% warn,good,Enhancements created/closed in v1..v2 window: 0 / 64 tracked (all issue events in window: 9).
+M19,Requirements Change,G3,Q3.1,Requirement Stability,,100.0,,%,gh-cli / github-rest-api,>= 85% good / >= 70% warn,good,Complement of Requirements Volatility (100% - Volatility%).
+M20,Requirements Change,G3,Q3.2,Change Request Closure Rate,,96.88,,%,gh-cli / github-rest-api,>= 80% good / >= 60% warn,good,Closed enhancements: 62 / 64.
+M21,Requirements Change,G3,Q3.2,Change Implementation Time (mean),,161.11,,days,gh-cli / github-rest-api,Lower = faster,info,Median: 7.21 days (sample n=62).
+M22,Requirements Change,G3,Q3.3,Change Impact (avg files/commit),,15.15,,files/commit,git,Lower = isolated,info,Avg lines/commit: 821.85 across 34 delta commits.
+M23,Requirements Change,G3,Q3.3,Traceability Coverage (commit->issue),,7.5,,%,git,>= 80% good / >= 50% warn,risk,Delta v1..v2 (human commits): 3.7%.
+M24,Cost & Effort,G4,Q4.1,Review Efficiency (PR merge time),,8.86,,days,gh-cli / github-rest-api,<= 2d ideal,info,Internal code-review hours are unavailable in public OSS repos; PR created-to-merged turnaround is used as the review efficiency proxy.
+M25,Cost & Effort,G4,Q4.1,Effort Estimate (COCOMO II full),,62.44,,person-months,cocomo-ii-model,Reference estimate,info,"Delta v1->v2 effort (Java churn 1,163 LOC): 3.47 PM. COCOMO II nominal parameters: A=2.94, E=1.0997, F=0.3179 (all cost drivers assumed nominal = 1.0)."
+M26,Cost & Effort,G4,Q4.2,Schedule Variance (delta release),,-103.0,,days,cocomo-ii-model,Near 0 = on track,info,"Actual: 62.9d vs COCOMO delta est: 165.9d (Java churn: 1,163 LOC vs 26,847 total)."
+M27,Cost & Effort,G4,Q4.2,Cost Variance,,,,USD,cocomo-ii-model,Internal budget N/A,na,"Cost variance is marked N/A (unavailable) because actual developer hours, salaries, and budgets are not publicly disclosed for open-source projects."

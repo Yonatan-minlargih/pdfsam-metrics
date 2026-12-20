@@ -1,0 +1,339 @@
+{
+  "tool": "git",
+  "v1": "v5.4.5",
+  "v2": "v6.0.0",
+  "v1_commit_count": 1756,
+  "v2_commit_count": 1788,
+  "head_commit_count": 1788,
+  "oldest_commit_date": "2011-12-12T15:43:54+01:00",
+  "v1_release_date": "2026-01-26T18:42:29+01:00",
+  "v2_release_date": "2026-03-30T16:30:38+02:00",
+  "history_span_months": 171.5,
+  "delta": {
+    "commits": 34,
+    "human_commits": 27,
+    "files_changed": 277,
+    "insertions": 23558,
+    "deletions": 3289,
+    "churn": 26847,
+    "java_main_files_changed": 118,
+    "java_main_insertions": 813,
+    "java_main_deletions": 350,
+    "java_main_churn": 1163,
+    "avg_files_per_commit": 15.15,
+    "avg_lines_per_commit": 821.85,
+    "top_churn_modules": [
+      {
+        "module": "pdfsam-i18n",
+        "churn": 24859
+      },
+      {
+        "module": "pdfsam-ui-components",
+        "churn": 605
+      },
+      {
+        "module": "pdfsam-basic",
+        "churn": 416
+      },
+      {
+        "module": "pdfsam-gui",
+        "churn": 410
+      },
+      {
+        "module": "pdfsam-tools",
+        "churn": 317
+      },
+      {
+        "module": "root",
+        "churn": 85
+      },
+      {
+        "module": ".github",
+        "churn": 84
+      },
+      {
+        "module": "pdfsam-service",
+        "churn": 28
+      },
+      {
+        "module": "pdfsam-core",
+        "churn": 26
+      },
+      {
+        "module": "pdfsam-persistence",
+        "churn": 7
+      }
+    ],
+    "contributors": [
+      {
+        "author": "torakiki",
+        "commits": 33
+      },
+      {
+        "author": "dependabot[bot]",
+        "commits": 1
+      }
+    ]
+  },
+  "traceability": {
+    "delta_commits_with_issue_ref": 1,
+    "delta_traceability_pct": 2.94,
+    "delta_human_traceability_pct": 3.7,
+    "recent_200_commits_traced": 15,
+    "recent_200_traceability_pct": 7.5
+  },
+  "sample_delta_commits": [
+    {
+      "sha": "13a2f568",
+      "author": "torakiki",
+      "date": "2026-03-30T16:30:38+02:00",
+      "message": "[maven-release-plugin] prepare release v6.0.0",
+      "issue_refs": [],
+      "files_changed": 21,
+      "insertions": 22,
+      "deletions": 22
+    },
+    {
+      "sha": "1453cfa2",
+      "author": "torakiki",
+      "date": "2026-03-30T16:20:44+02:00",
+      "message": "Upgraded translations",
+      "issue_refs": [],
+      "files_changed": 55,
+      "insertions": 3032,
+      "deletions": 849
+    },
+    {
+      "sha": "594ae743",
+      "author": "torakiki",
+      "date": "2026-03-30T16:03:36+02:00",
+      "message": "Added missing javafx.media module",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "sha": "1839fb73",
+      "author": "torakiki",
+      "date": "2026-03-30T10:13:34+02:00",
+      "message": "[maven-release-plugin] prepare for next development iteration",
+      "issue_refs": [],
+      "files_changed": 21,
+      "insertions": 22,
+      "deletions": 22
+    },
+    {
+      "sha": "10874011",
+      "author": "torakiki",
+      "date": "2026-03-30T10:13:29+02:00",
+      "message": "[maven-release-plugin] prepare release v6.0.0",
+      "issue_refs": [],
+      "files_changed": 21,
+      "insertions": 23,
+      "deletions": 24
+    },
+    {
+      "sha": "a810b1a7",
+      "author": "torakiki",
+      "date": "2026-03-30T09:41:35+02:00",
+      "message": "Close #784: dropping a directory to the PDF output field results in the filed being auto-populated with a PDF output file called \"PDFsam_TOOL.pdf\" in the dropped directory",
+      "issue_refs": [
+        "784"
+      ],
+      "files_changed": 5,
+      "insertions": 34,
+      "deletions": 9
+    },
+    {
+      "sha": "e7a3b9e1",
+      "author": "torakiki",
+      "date": "2026-03-30T09:39:06+02:00",
+      "message": "fixed test for the new compression policy combo",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 3,
+      "deletions": 3
+    },
+    {
+      "sha": "0b0db0bb",
+      "author": "torakiki",
+      "date": "2026-03-29T12:21:34+02:00",
+      "message": "Moved Compress from a boolean to a 3 values Enum",
+      "issue_refs": [],
+      "files_changed": 34,
+      "insertions": 278,
+      "deletions": 212
+    },
+    {
+      "sha": "90029a16",
+      "author": "torakiki",
+      "date": "2026-03-24T16:14:56+01:00",
+      "message": "Moved all the release pipeline to GitHub action. Added MSI and MSIX creation with code sign through Azure. Removed javafx .jar dependencies in release in favor of jdk+fx (a jdk with javafx modules)",
+      "issue_refs": [],
+      "files_changed": 65,
+      "insertions": 426,
+      "deletions": 134
+    },
+    {
+      "sha": "16a85fac",
+      "author": "torakiki",
+      "date": "2026-03-12T11:00:59+01:00",
+      "message": "gitignore with .claude folder",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 0
+    },
+    {
+      "sha": "921fa6bd",
+      "author": "torakiki",
+      "date": "2026-03-12T11:00:09+01:00",
+      "message": "Upgraded parent",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1
+    },
+    {
+      "sha": "ec3d6741",
+      "author": "torakiki",
+      "date": "2026-03-02T17:00:42+01:00",
+      "message": "[maven-release-plugin] prepare for next development iteration",
+      "issue_refs": [],
+      "files_changed": 21,
+      "insertions": 22,
+      "deletions": 22
+    },
+    {
+      "sha": "6f1973fd",
+      "author": "torakiki",
+      "date": "2026-03-02T17:00:36+01:00",
+      "message": "[maven-release-plugin] prepare release v6.0.0.M1",
+      "issue_refs": [],
+      "files_changed": 21,
+      "insertions": 22,
+      "deletions": 22
+    },
+    {
+      "sha": "5de8eaba",
+      "author": "torakiki",
+      "date": "2026-03-02T16:58:56+01:00",
+      "message": "Fixed flaky tests",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 5,
+      "deletions": 0
+    },
+    {
+      "sha": "5e0a66a7",
+      "author": "torakiki",
+      "date": "2026-03-02T12:40:05+01:00",
+      "message": "Copyright year",
+      "issue_refs": [],
+      "files_changed": 3,
+      "insertions": 5,
+      "deletions": 5
+    },
+    {
+      "sha": "4d6922c5",
+      "author": "torakiki",
+      "date": "2026-02-25T10:17:20+01:00",
+      "message": "Enable preview features used by tests in pdfsam-service module",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 0
+    },
+    {
+      "sha": "02deab82",
+      "author": "torakiki",
+      "date": "2026-02-25T09:38:03+01:00",
+      "message": "Fixed test",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 3
+    },
+    {
+      "sha": "57d488ae",
+      "author": "torakiki",
+      "date": "2026-02-24T17:36:08+01:00",
+      "message": "Updated jdk version in actions",
+      "issue_refs": [],
+      "files_changed": 2,
+      "insertions": 2,
+      "deletions": 2
+    },
+    {
+      "sha": "910f347a",
+      "author": "torakiki",
+      "date": "2026-02-24T17:30:34+01:00",
+      "message": "Updated translations",
+      "issue_refs": [],
+      "files_changed": 61,
+      "insertions": 19522,
+      "deletions": 2191
+    },
+    {
+      "sha": "b53bcc94",
+      "author": "torakiki",
+      "date": "2026-02-24T14:49:53+01:00",
+      "message": "Workaround for the index column width bug https://bugs.openjdk.org/browse/JDK-8361210 Waiting for next releases of JavaFX to fix it.",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 0
+    },
+    {
+      "sha": "0696ed72",
+      "author": "torakiki",
+      "date": "2026-02-24T14:22:16+01:00",
+      "message": "Fixed truncated label after migrating to javafx 25",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 0
+    },
+    {
+      "sha": "01856ded",
+      "author": "torakiki",
+      "date": "2026-02-24T14:21:51+01:00",
+      "message": "Removed use of deprecated methods",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 3,
+      "deletions": 2
+    },
+    {
+      "sha": "0645d657",
+      "author": "torakiki",
+      "date": "2026-02-24T11:47:58+01:00",
+      "message": "Removed use of deprecated methods",
+      "issue_refs": [],
+      "files_changed": 2,
+      "insertions": 4,
+      "deletions": 2
+    },
+    {
+      "sha": "f1cdd745",
+      "author": "torakiki",
+      "date": "2026-02-24T11:44:11+01:00",
+      "message": "Use --enable-preview for structured concurrency",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 4,
+      "deletions": 3
+    },
+    {
+      "sha": "4729a8cc",
+      "author": "torakiki",
+      "date": "2026-02-24T11:41:07+01:00",
+      "message": "Use jdk25 structured concurrency",
+      "issue_refs": [],
+      "files_changed": 1,
+      "insertions": 4,
+      "deletions": 5
+    }
+  ]
+}

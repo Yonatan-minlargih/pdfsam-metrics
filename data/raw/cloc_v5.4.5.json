@@ -1,0 +1,187 @@
+{
+  "tag": "v5.4.5",
+  "tool": "cloc",
+  "full": {
+    "header": {
+      "cloc_url": "github.com/AlDanial/cloc",
+      "cloc_version": "2.12",
+      "elapsed_seconds": 11.4979438781738,
+      "n_files": 782,
+      "n_lines": 129513,
+      "files_per_second": 68.0121601119001,
+      "lines_per_second": 11264.0139291209
+    },
+    "PO File": {
+      "nFiles": 54,
+      "blank": 21142,
+      "comment": 2036,
+      "code": 48583
+    },
+    "Java": {
+      "nFiles": 619,
+      "blank": 5425,
+      "comment": 14673,
+      "code": 29119
+    },
+    "Maven": {
+      "nFiles": 20,
+      "blank": 79,
+      "comment": 21,
+      "code": 2612
+    },
+    "Text": {
+      "nFiles": 19,
+      "blank": 377,
+      "comment": 0,
+      "code": 1760
+    },
+    "CSS": {
+      "nFiles": 19,
+      "blank": 325,
+      "comment": 152,
+      "code": 1510
+    },
+    "WiX source": {
+      "nFiles": 5,
+      "blank": 29,
+      "comment": 4,
+      "code": 437
+    },
+    "YAML": {
+      "nFiles": 5,
+      "blank": 43,
+      "comment": 14,
+      "code": 179
+    },
+    "XML": {
+      "nFiles": 9,
+      "blank": 9,
+      "comment": 16,
+      "code": 142
+    },
+    "DOS Batch": {
+      "nFiles": 4,
+      "blank": 37,
+      "comment": 5,
+      "code": 135
+    },
+    "Bourne Shell": {
+      "nFiles": 5,
+      "blank": 23,
+      "comment": 58,
+      "code": 100
+    },
+    "SVG": {
+      "nFiles": 1,
+      "blank": 1,
+      "comment": 1,
+      "code": 91
+    },
+    "MSBuild script": {
+      "nFiles": 1,
+      "blank": 0,
+      "comment": 7,
+      "code": 70
+    },
+    "Properties": {
+      "nFiles": 8,
+      "blank": 3,
+      "comment": 0,
+      "code": 64
+    },
+    "C#": {
+      "nFiles": 1,
+      "blank": 2,
+      "comment": 0,
+      "code": 48
+    },
+    "Markdown": {
+      "nFiles": 2,
+      "blank": 16,
+      "comment": 0,
+      "code": 48
+    },
+    "JSON": {
+      "nFiles": 6,
+      "blank": 0,
+      "comment": 0,
+      "code": 35
+    },
+    "WiX string localization": {
+      "nFiles": 1,
+      "blank": 0,
+      "comment": 0,
+      "code": 21
+    },
+    "WiX include": {
+      "nFiles": 1,
+      "blank": 2,
+      "comment": 5,
+      "code": 19
+    },
+    "Visual Studio Solution": {
+      "nFiles": 1,
+      "blank": 1,
+      "comment": 1,
+      "code": 18
+    },
+    "HTML": {
+      "nFiles": 1,
+      "blank": 0,
+      "comment": 0,
+      "code": 15
+    },
+    "SUM": {
+      "blank": 27514,
+      "comment": 16993,
+      "code": 85006,
+      "nFiles": 782
+    }
+  },
+  "main_java": {
+    "header": {
+      "cloc_url": "github.com/AlDanial/cloc",
+      "cloc_version": "2.12",
+      "elapsed_seconds": 1.53762698173523,
+      "n_files": 390,
+      "n_lines": 28748,
+      "files_per_second": 253.637588721213,
+      "lines_per_second": 18696.3420527114
+    },
+    "Java": {
+      "nFiles": 390,
+      "blank": 3233,
+      "comment": 9869,
+      "code": 15646
+    },
+    "SUM": {
+      "blank": 3233,
+      "comment": 9869,
+      "code": 15646,
+      "nFiles": 390
+    }
+  },
+  "test_java": {
+    "header": {
+      "cloc_url": "github.com/AlDanial/cloc",
+      "cloc_version": "2.12",
+      "elapsed_seconds": 1.11596512794495,
+      "n_files": 229,
+      "n_lines": 20469,
+      "files_per_second": 205.203544685759,
+      "lines_per_second": 18341.9709876542
+    },
+    "Java": {
+      "nFiles": 229,
+      "blank": 2192,
+      "comment": 4804,
+      "code": 13473
+    },
+    "SUM": {
+      "blank": 2192,
+      "comment": 4804,
+      "code": 13473,
+      "nFiles": 229
+    }
+  }
+}

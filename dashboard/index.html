@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDFsam Basic — Software Metrics</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Sidebar (Fixed, non-scrollable) -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="workspace-title">
+        <span class="workspace-name">PDFsam Basic</span>
+        <span id="versionBadge" class="version-pill">v5.4.5 → v6.0.0</span>
+      </div>
+
+      <nav class="nav" role="tablist" aria-label="Dashboard views">
+        <button class="nav-item active" data-tab="overview" role="tab" aria-selected="true" aria-controls="tab-overview">Overview</button>
+        <button class="nav-item" data-tab="metrics" role="tab" aria-selected="false" aria-controls="tab-metrics">All 27 Metrics</button>
+        <button class="nav-item" data-tab="gqm" role="tab" aria-selected="false" aria-controls="tab-gqm">Goal–Question–Metric</button>
+        <button class="nav-item" data-tab="hotspots" role="tab" aria-selected="false" aria-controls="tab-hotspots">Charts &amp; Hotspots</button>
+      </nav>
+    </aside>
+
+    <!-- Main Document Area -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggle" class="icon-btn" type="button" aria-label="Toggle sidebar" aria-expanded="true">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M2 3.5h12v1.2H2V3.5zm0 3.9h12v1.2H2V7.4zm0 3.9h12v1.2H2v-1.2z"/>
+            </svg>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <span>PDFsam Basic</span>
+            <span aria-hidden="true">/</span>
+            <span id="breadcrumbActive" aria-current="page">Overview</span>
+          </nav>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="runBtn" class="btn btn-primary" type="button">Run Analysis</button>
+          <a href="/api/export/csv" class="btn">Export CSV</a>
+          <button id="exportJsonBtn" class="btn" type="button">Export JSON</button>
+          <button id="refreshBtn" class="btn" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+        <div id="emptyState" class="panel empty-state hidden">
+          <h2>No metrics data found</h2>
+          <p>Run <strong>Run Analysis</strong> above or execute:</p>
+          <pre>python collector/aggregate.py --repo &lt;path-to-pdfsam&gt; --v1 v5.4.5 --v2 v6.0.0</pre>
+        </div>
+
+        <!-- Overview -->
+        <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-labelledby="overviewHeading">
+          <h1 id="overviewHeading" class="page-title">Overview</h1>
+
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="panel">
+            <h2>Summary</h2>
+            <dl id="essentialsGrid" class="details-grid"></dl>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <h2>Benchmark Status</h2>
+              <div class="chart-wrap short"><canvas id="healthChart" aria-label="Benchmark status distribution chart"></canvas></div>
+              <div id="healthLegend" class="legend-row"></div>
+            </div>
+            <div class="panel">
+              <h2>Release Changes</h2>
+              <div id="highlightsBox" class="highlights"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Object-Oriented Metrics (Chidamber &amp; Kemerer)</h2>
+            <div class="chart-wrap"><canvas id="overviewCkChart" aria-label="Object-oriented metrics comparison chart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- All 27 Metrics -->
+        <section id="tab-metrics" class="tab-panel" role="tabpanel" aria-labelledby="metricsHeading">
+          <h1 id="metricsHeading" class="page-title">All 27 Metrics</h1>
+
+          <div class="panel">
+            <div class="filter-bar">
+              <label class="sr-only" for="searchInput">Search metrics</label>
+              <input id="searchInput" type="search" placeholder="Search metric, ID, tool, or note..." />
+
+              <label class="sr-only" for="categoryFilter">Filter by category</label>
+              <select id="categoryFilter">
+                <option value="all">All categories</option>
+              </select>
+
+              <label class="sr-only" for="statusFilter">Filter by status</label>
+              <select id="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="good">Good</option>
+                <option value="warn">Warning</option>
+                <option value="risk">At Risk</option>
+                <option value="info">Informational</option>
+                <option value="na">Not Available</option>
+              </select>
+
+              <span id="metricsCountLabel" class="count-label"></span>
+            </div>
+
+            <div class="table-wrap">
+              <table id="metricsTable">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Goal / Question</th>
+                    <th scope="col" id="thV1">v5.4.5</th>
+                    <th scope="col" id="thV2">v6.0.0</th>
+                    <th scope="col">Change</th>
+                    <th scope="col">Tool</th>
+                    <th scope="col">Benchmark</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Goal-Question-Metric -->
+        <section id="tab-gqm" class="tab-panel" role="tabpanel" aria-labelledby="gqmHeading">
+          <h1 id="gqmHeading" class="page-title">Goal–Question–Metric (GQM)</h1>
+          <div id="gqmContainer" class="stack"></div>
+        </section>
+
+        <!-- Charts & Hotspots -->
+        <section id="tab-hotspots" class="tab-panel" role="tabpanel" aria-labelledby="hotspotsHeading">
+          <h1 id="hotspotsHeading" class="page-title">Charts &amp; Hotspots</h1>
+
+          <div class="two-col">
+            <div class="panel">
+              <h2>Largest Modules (Source Lines of Code)</h2>
+              <div class="chart-wrap"><canvas id="moduleSlocChart" aria-label="Largest modules by source lines of code"></canvas></div>
+            </div>
+            <div class="panel">
+              <h2>Most Changed Modules (Lines Changed)</h2>
+              <div class="chart-wrap"><canvas id="moduleChurnChart" aria-label="Most changed modules between releases"></canvas></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Highest Complexity Classes</h2>
+            <div class="table-wrap">
+              <table id="hotspotComplexTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Class</th>
+                    <th scope="col">Module</th>
+                    <th scope="col">Source Lines (SLOC)</th>
+                    <th scope="col">Methods</th>
+                    <th scope="col">Weighted Methods (WMC)</th>
+                    <th scope="col">Max Cyclomatic Complexity</th>
+                    <th scope="col">Coupling (CBO)</th>
+                    <th scope="col">Response (RFC)</th>
+                    <th scope="col">Lack of Cohesion (LCOM*)</th>
+                    <th scope="col">Maintainability Index</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Most Coupled Classes</h2>
+            <div class="table-wrap">
+              <table id="hotspotCoupledTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Class</th>
+                    <th scope="col">Module</th>
+                    <th scope="col">Source Lines (SLOC)</th>
+                    <th scope="col">Coupling (CBO)</th>
+                    <th scope="col">Response (RFC)</th>
+                    <th scope="col">Weighted Methods (WMC)</th>
+                    <th scope="col">Inheritance Depth (DIT)</th>
+                    <th scope="col">Children (NOC)</th>
+                    <th scope="col">Maintainability Index</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

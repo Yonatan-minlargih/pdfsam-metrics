@@ -1,0 +1,50 @@
+{
+  "project_name": "PDFsam Basic",
+  "repo_url": "https://github.com/torakiki/pdfsam",
+  "github_slug": "torakiki/pdfsam",
+  "default_repo_path": "../pdfsam",
+  "versions": {
+    "v1": {
+      "tag": "v5.4.5",
+      "release_date": "2026-01-27",
+      "label": "v5.4.5 (Baseline)"
+    },
+    "v2": {
+      "tag": "v6.0.0",
+      "release_date": "2026-03-30",
+      "label": "v6.0.0 (Target)"
+    }
+  },
+  "course": {
+    "name": "Software Metrics (SEng5053)",
+    "program": "Software Engineering, 5th Year",
+    "term": "2026/2027, Semester I"
+  },
+  "team": [
+    { "name": "Yonatan Ayisheshim Minlargih", "id": "bdu1508377" },
+    { "name": "Mikias Eyayaw Wondifraw", "id": "bdu1507174" },
+    { "name": "Eyob Habtie Honelign", "id": "bdu1506029" },
+    { "name": "Kaleab Desalegn Ayal", "id": "bdu1506637" },
+    { "name": "Amha Kifle Ayalew", "id": "bdu1505095" }
+  ],
+  "benchmarks": {
+    "cyclomatic_complexity_avg_method": { "good": 5, "warn": 10, "unit": "CC/method", "source": "McCabe / SEI" },
+    "maintainability_index": { "good": 65, "warn": 40, "unit": "0-100", "source": "Microsoft / Coleman-Oman" },
+    "wmc_avg": { "good": 20, "warn": 40, "unit": "WMC/class", "source": "Chidamber & Kemerer" },
+    "dit_max": { "good": 3, "warn": 5, "unit": "depth", "source": "Chidamber & Kemerer" },
+    "noc_avg": { "good": 2, "warn": 5, "unit": "children", "source": "Chidamber & Kemerer" },
+    "cbo_avg": { "good": 9, "warn": 14, "unit": "classes", "source": "NASA SATC / CK" },
+    "rfc_avg": { "good": 30, "warn": 50, "unit": "methods", "source": "Chidamber & Kemerer" },
+    "lcom_avg": { "good": 0.5, "warn": 0.8, "unit": "0-1 norm", "source": "Henderson-Sellers" },
+    "defect_density": { "good": 1.0, "warn": 5.0, "unit": "bugs/KSLOC", "source": "McConnell (Code Complete)" },
+    "mttr_days": { "good": 7, "warn": 30, "unit": "days", "source": "DORA / Industry OSS" },
+    "dre_pct": { "good": 85, "warn": 70, "unit": "%", "source": "Capers Jones" },
+    "test_coverage_pct": { "good": 80, "warn": 60, "unit": "%", "source": "Google / Industry Standard" },
+    "test_pass_rate_pct": { "good": 98, "warn": 90, "unit": "%", "source": "CI/CD Best Practice" },
+    "duplication_pct": { "good": 3.0, "warn": 5.0, "unit": "%", "source": "SonarQube Default Gate" },
+    "requirements_volatility_pct": { "good": 15, "warn": 30, "unit": "%", "source": "IEEE / Agile Benchmarks" },
+    "requirement_stability_pct": { "good": 85, "warn": 70, "unit": "%", "source": "IEEE 982.1" },
+    "cr_closure_rate_pct": { "good": 80, "warn": 60, "unit": "%", "source": "ITIL / OSS Maintenance" },
+    "traceability_coverage_pct": { "good": 80, "warn": 50, "unit": "%", "source": "SEI CMMI" }
+  }
+}
