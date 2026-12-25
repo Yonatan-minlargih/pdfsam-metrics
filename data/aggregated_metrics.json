@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T08:42:47.759041+00:00",
+  "generated_at": "2026-12-25T12:45:18.540453+00:00",
   "project": {
     "name": "PDFsam Basic",
     "repo_url": "https://github.com/torakiki/pdfsam",
@@ -32,6 +32,7 @@
       }
     ],
     "versions": {
+      "v0": "v5.4.0",
       "v1": "v5.4.5",
       "v2": "v6.0.0",
       "v1_date": "2026-01-26",
@@ -110,7 +111,7 @@
       "id": "G4",
       "purpose": "Estimate",
       "issue": "review efficiency, effort, schedule, and cost variance",
-      "object": "pull requests, release cadence, and COCOMO II model",
+      "object": "pull requests, release cadence, and Basic COCOMO I (Organic Mode) model",
       "viewpoint": "engineering leadership",
       "questions": [
         {
@@ -119,7 +120,7 @@
         },
         {
           "id": "Q4.2",
-          "text": "How do actual release schedules and budgets compare to model estimates?"
+          "text": "How do actual release schedules and modeled costs compare to Basic COCOMO I estimates?"
         }
       ]
     }
@@ -329,17 +330,17 @@
       "goal": "G2",
       "question": "Q2.1",
       "name": "Defect Density (closed bugs / KSLOC)",
-      "v1": null,
+      "v1": 2.94,
       "v2": 2.92,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -0.02,
+        "pct": -0.7
       },
       "unit": "bugs/KSLOC",
       "tool": "gh-cli / github-rest-api",
       "benchmark": "<= 1.0 good / <= 5.0 warn",
       "status": "warn",
-      "note": "Total (incl. open bugs): 3.04/KSLOC."
+      "note": "v1: 46 closed <= v5.4.5. v2/current: 47 closed (total incl. open: 3.04/KSLOC)."
     },
     {
       "id": "M13",
@@ -347,17 +348,17 @@
       "goal": "G2",
       "question": "Q2.1",
       "name": "Mean Time to Repair (MTTR)",
-      "v1": null,
+      "v1": 38.76,
       "v2": 38.4,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -0.36,
+        "pct": -0.9
       },
       "unit": "days",
       "tool": "gh-cli / github-rest-api",
       "benchmark": "<= 7d good / <= 30d warn",
       "status": "risk",
-      "note": "Median MTTR: 1.0 days (sample n=47)."
+      "note": "Median MTTR v1: 0.99d / v2: 1.0d (sample n=47)."
     },
     {
       "id": "M14",
@@ -365,11 +366,11 @@
       "goal": "G2",
       "question": "Q2.1",
       "name": "Defect Removal Efficiency (DRE proxy)",
-      "v1": null,
+      "v1": 95.83,
       "v2": 95.92,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 0.09,
+        "pct": 0.1
       },
       "unit": "%",
       "tool": "gh-cli / github-rest-api",
@@ -383,17 +384,17 @@
       "goal": "G2",
       "question": "Q2.2",
       "name": "Test Coverage (Line %)",
-      "v1": null,
+      "v1": 53.85,
       "v2": 53.42,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -0.43,
+        "pct": -0.8
       },
       "unit": "%",
       "tool": "maven-surefire / jacoco",
       "benchmark": ">= 80% good / >= 60% warn",
       "status": "risk",
-      "note": "JaCoCo XML parsed across 17 modules. Branch coverage: 43.33%."
+      "note": "v2: 17 JaCoCo XML modules (branch: 43.33%). v1: 17 modules (branch: 45.0%)."
     },
     {
       "id": "M16",
@@ -401,17 +402,17 @@
       "goal": "G2",
       "question": "Q2.2",
       "name": "Test Pass Rate",
-      "v1": null,
+      "v1": 99.15,
       "v2": 90.16,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -8.99,
+        "pct": -9.1
       },
       "unit": "%",
       "tool": "maven-surefire / jacoco",
       "benchmark": ">= 98% good / >= 90% warn",
       "status": "warn",
-      "note": "Surefire suites parsed: 200 (715/793 passed)."
+      "note": "v1: 698/704 (190 suites). v2: 715/793 (200 suites)."
     },
     {
       "id": "M17",
@@ -437,17 +438,17 @@
       "goal": "G3",
       "question": "Q3.1",
       "name": "Requirements Volatility",
-      "v1": null,
+      "v1": 0.0,
       "v2": 0.0,
       "delta": {
-        "abs": null,
+        "abs": 0.0,
         "pct": null
       },
       "unit": "%",
       "tool": "gh-cli / github-rest-api",
       "benchmark": "<= 15% good / <= 30% warn",
       "status": "good",
-      "note": "Enhancements created/closed in v1..v2 window: 0 / 64 tracked (all issue events in window: 9)."
+      "note": "Enhancement-labeled issues in window: v1 0/64 | v2 0/64 (all issue events in v2 window: 9; 'enhancement' label unused after 2017-10-22)."
     },
     {
       "id": "M19",
@@ -455,11 +456,11 @@
       "goal": "G3",
       "question": "Q3.1",
       "name": "Requirement Stability",
-      "v1": null,
+      "v1": 100.0,
       "v2": 100.0,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 0.0,
+        "pct": 0.0
       },
       "unit": "%",
       "tool": "gh-cli / github-rest-api",
@@ -473,11 +474,11 @@
       "goal": "G3",
       "question": "Q3.2",
       "name": "Change Request Closure Rate",
-      "v1": null,
+      "v1": 96.88,
       "v2": 96.88,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 0.0,
+        "pct": 0.0
       },
       "unit": "%",
       "tool": "gh-cli / github-rest-api",
@@ -491,11 +492,11 @@
       "goal": "G3",
       "question": "Q3.2",
       "name": "Change Implementation Time (mean)",
-      "v1": null,
+      "v1": 161.11,
       "v2": 161.11,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 0.0,
+        "pct": 0.0
       },
       "unit": "days",
       "tool": "gh-cli / github-rest-api",
@@ -509,17 +510,17 @@
       "goal": "G3",
       "question": "Q3.3",
       "name": "Change Impact (avg files/commit)",
-      "v1": null,
+      "v1": 9.0,
       "v2": 15.15,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 6.15,
+        "pct": 68.3
       },
       "unit": "files/commit",
       "tool": "git",
       "benchmark": "Lower = isolated",
       "status": "info",
-      "note": "Avg lines/commit: 821.85 across 34 delta commits."
+      "note": "v1 (v5.4.0..v5.4.5): 34 commits. v2 (v5.4.5..v6.0.0): 34 commits, avg 821.85 lines/commit."
     },
     {
       "id": "M23",
@@ -527,17 +528,17 @@
       "goal": "G3",
       "question": "Q3.3",
       "name": "Traceability Coverage (commit->issue)",
-      "v1": null,
+      "v1": 13.5,
       "v2": 7.5,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -6.0,
+        "pct": -44.4
       },
       "unit": "%",
       "tool": "git",
       "benchmark": ">= 80% good / >= 50% warn",
       "status": "risk",
-      "note": "Delta v1..v2 (human commits): 3.7%."
+      "note": "Latest 200 commits referencing #issue. Delta v1..v2 (human commits): 3.85%."
     },
     {
       "id": "M24",
@@ -545,35 +546,35 @@
       "goal": "G4",
       "question": "Q4.1",
       "name": "Review Efficiency (PR merge time)",
-      "v1": null,
+      "v1": 10.38,
       "v2": 8.86,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -1.52,
+        "pct": -14.6
       },
       "unit": "days",
       "tool": "gh-cli / github-rest-api",
       "benchmark": "<= 2d ideal",
       "status": "info",
-      "note": "Internal code-review hours are unavailable in public OSS repos; PR created-to-merged turnaround is used as the review efficiency proxy."
+      "note": "v1 merged PRs <= v5.4.5 (n=5). v2 all sampled (n=14, median 3.66d). Internal code-review hours are unavailable in public OSS repos; PR created-to-merged turnaround is used as the review efficiency proxy."
     },
     {
       "id": "M25",
       "category": "Cost & Effort",
       "goal": "G4",
       "question": "Q4.1",
-      "name": "Effort Estimate (COCOMO II full)",
-      "v1": null,
-      "v2": 62.44,
+      "name": "Effort Estimate (Basic COCOMO I)",
+      "v1": 43.09,
+      "v2": 44.4,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 1.31,
+        "pct": 3.0
       },
       "unit": "person-months",
-      "tool": "cocomo-ii-model",
+      "tool": "basic-cocomo-i-organic",
       "benchmark": "Reference estimate",
       "status": "info",
-      "note": "Delta v1->v2 effort (Java churn 1,163 LOC): 3.47 PM. COCOMO II nominal parameters: A=2.94, E=1.0997, F=0.3179 (all cost drivers assumed nominal = 1.0)."
+      "note": "Organic Mode (PM = 2.4 \u00d7 KSLOC^1.05). Full rebuild @ $6,800/PM: v1=$292,984, v2=$301,897. Delta v1->v2 (0.463 KSLOC net): 1.07 PM ($7,271)."
     },
     {
       "id": "M26",
@@ -581,35 +582,35 @@
       "goal": "G4",
       "question": "Q4.2",
       "name": "Schedule Variance (delta release)",
-      "v1": null,
-      "v2": -103.0,
+      "v1": 75.1,
+      "v2": -15.2,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": -90.3,
+        "pct": -120.2
       },
       "unit": "days",
-      "tool": "cocomo-ii-model",
-      "benchmark": "Near 0 = on track",
+      "tool": "basic-cocomo-i-organic",
+      "benchmark": "Near 0 / < 0 on track",
       "status": "info",
-      "note": "Actual: 62.9d vs COCOMO delta est: 165.9d (Java churn: 1,163 LOC vs 26,847 total)."
+      "note": "v2 (v5.4.5->v6.0.0): Actual 62.9d vs COCOMO I est 78.1d (-19.4%). v1 (v5.4.0..v5.4.5): Actual 124.1d vs est 49.0d."
     },
     {
       "id": "M27",
       "category": "Cost & Effort",
       "goal": "G4",
       "question": "Q4.2",
-      "name": "Cost Variance",
-      "v1": null,
-      "v2": null,
+      "name": "Cost Variance (EV \u2212 AC, model est.)",
+      "v1": 897.0,
+      "v2": 4798.0,
       "delta": {
-        "abs": null,
-        "pct": null
+        "abs": 3901.0,
+        "pct": 434.9
       },
       "unit": "USD",
-      "tool": "cocomo-ii-model",
-      "benchmark": "Internal budget N/A",
-      "status": "na",
-      "note": "Cost variance is marked N/A (unavailable) because actual developer hours, salaries, and budgets are not publicly disclosed for open-source projects."
+      "tool": "basic-cocomo-i-organic",
+      "benchmark": ">= $0 under/on budget",
+      "status": "info",
+      "note": "Model-estimated EV \u2212 AC @ $6,800/PM (Italy senior Java loaded rate; private OSS payroll unavailable). v2: EV=$7,271 (1.07 PM) \u2212 AC=$2,473 (8 active dev days = 0.36 PM) = $4,798 (66.0%, CPI=2.94)."
     }
   ],
   "recommendations": [
@@ -634,14 +635,14 @@
     {
       "type": "Process Improvement",
       "priority": "High",
-      "title": "Enforce commit-to-issue traceability & JaCoCo CI gate",
-      "detail": "Add a PR/commit check requiring `#issue` references to raise Traceability Coverage toward >= 80%, and publish JaCoCo coverage XML on every CI build with an automated threshold."
+      "title": "Enforce commit-to-issue traceability, labeling & JaCoCo CI gate",
+      "detail": "Add a PR/commit check requiring `#issue` references to raise Traceability Coverage toward >= 80%, resume consistent `enhancement` issue labeling (unused since Oct 2017), preserve `@{argLine}` in Surefire, and publish JaCoCo coverage XML on every CI build with an automated threshold."
     },
     {
       "type": "Code Review Policy",
       "priority": "Medium",
       "title": "Require complexity & test checks during PR review",
-      "detail": "Add a lightweight checklist requiring reviewers to verify unit tests for every bug fix, flag new methods with CC > 10, and target < 48h PR turnaround to improve review efficiency."
+      "detail": "Add a lightweight checklist requiring reviewers to verify unit tests for every bug fix, flag new methods with CC > 10, stabilize headless TestFX UI suites, and target < 48h PR turnaround to improve review efficiency."
     }
   ],
   "details": {
@@ -2721,18 +2722,372 @@
     },
     "git": {
       "tool": "git",
+      "v0": "v5.4.0",
       "v1": "v5.4.5",
       "v2": "v6.0.0",
       "v1_commit_count": 1756,
       "v2_commit_count": 1788,
       "head_commit_count": 1788,
       "oldest_commit_date": "2011-12-12T15:43:54+01:00",
+      "v0_release_date": "2025-09-24T16:47:40+02:00",
       "v1_release_date": "2026-01-26T18:42:29+01:00",
       "v2_release_date": "2026-03-30T16:30:38+02:00",
       "history_span_months": 171.5,
-      "delta": {
+      "delta_v1": {
+        "range": "v5.4.0..v5.4.5",
+        "calendar_days": 124.1,
         "commits": 34,
-        "human_commits": 27,
+        "human_commits": 12,
+        "human_contributors": 2,
+        "active_human_days": 4,
+        "active_human_dates": [
+          "2025-10-17",
+          "2025-10-23",
+          "2026-01-19",
+          "2026-01-26"
+        ],
+        "files_changed": 92,
+        "insertions": 2694,
+        "deletions": 471,
+        "churn": 3165,
+        "java_main_files_changed": 8,
+        "java_main_insertions": 193,
+        "java_main_deletions": 49,
+        "java_main_churn": 242,
+        "avg_files_per_commit": 9.0,
+        "avg_lines_per_commit": 106.21,
+        "traced_all": 3,
+        "traced_human": 3,
+        "delta_traceability_pct": 8.82,
+        "delta_human_traceability_pct": 25.0,
+        "top_churn_modules": [
+          {
+            "module": "pdfsam-i18n",
+            "churn": 2053
+          },
+          {
+            "module": "pdfsam-fonts",
+            "churn": 895
+          },
+          {
+            "module": "pdfsam-ui-components",
+            "churn": 135
+          },
+          {
+            "module": "pdfsam-basic",
+            "churn": 23
+          },
+          {
+            "module": "pdfsam-tools",
+            "churn": 16
+          },
+          {
+            "module": "root",
+            "churn": 15
+          },
+          {
+            "module": ".github",
+            "churn": 12
+          },
+          {
+            "module": "pdfsam-core",
+            "churn": 2
+          },
+          {
+            "module": "pdfsam-docs",
+            "churn": 2
+          },
+          {
+            "module": "pdfsam-gui",
+            "churn": 2
+          }
+        ],
+        "contributors": [
+          {
+            "author": "torakiki",
+            "commits": 21
+          },
+          {
+            "author": "dependabot[bot]",
+            "commits": 12
+          },
+          {
+            "author": "palexdev",
+            "commits": 1
+          }
+        ],
+        "sample_commits": [
+          {
+            "sha": "ba00c066",
+            "author": "torakiki",
+            "date": "2026-01-26T18:42:29+01:00",
+            "message": "[maven-release-plugin] prepare release v5.4.5",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "75b0f4f1",
+            "author": "torakiki",
+            "date": "2026-01-26T18:40:49+01:00",
+            "message": "restored MacOS intel release",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 5,
+            "deletions": 1
+          },
+          {
+            "sha": "989fb96d",
+            "author": "torakiki",
+            "date": "2026-01-26T12:27:42+01:00",
+            "message": "[maven-release-plugin] prepare for next development iteration",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "ca65d6a2",
+            "author": "torakiki",
+            "date": "2026-01-26T12:27:36+01:00",
+            "message": "[maven-release-plugin] prepare release v5.4.4",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "ab9e725b",
+            "author": "torakiki",
+            "date": "2026-01-26T12:23:33+01:00",
+            "message": "fixed maven resource plugin configuration that was copying the .sh script twice. The second time without filtering effectively overwriting the filtered version. This was working before so something likely changed in Maven regarding the order used to copy resources",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "67011b76",
+            "author": "torakiki",
+            "date": "2026-01-26T10:41:00+01:00",
+            "message": "[maven-release-plugin] prepare for next development iteration",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "a2223088",
+            "author": "torakiki",
+            "date": "2026-01-26T10:40:55+01:00",
+            "message": "[maven-release-plugin] prepare release v5.4.3",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "f996e5de",
+            "author": "torakiki",
+            "date": "2026-01-26T10:39:41+01:00",
+            "message": "remove nexus staging plugin",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 0,
+            "deletions": 12
+          },
+          {
+            "sha": "bde5e32f",
+            "author": "torakiki",
+            "date": "2026-01-26T10:38:26+01:00",
+            "message": "Fixed release action removing retired macos13",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "870fd5b7",
+            "author": "torakiki",
+            "date": "2026-01-26T09:47:14+01:00",
+            "message": "[maven-release-plugin] prepare for next development iteration",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 21,
+            "deletions": 21
+          },
+          {
+            "sha": "0378d8bc",
+            "author": "torakiki",
+            "date": "2026-01-26T09:47:07+01:00",
+            "message": "[maven-release-plugin] prepare release v5.4.2",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "ab76600d",
+            "author": "torakiki",
+            "date": "2026-01-26T09:15:42+01:00",
+            "message": "Updated translations and included Lao",
+            "issue_refs": [],
+            "files_changed": 6,
+            "insertions": 1414,
+            "deletions": 280
+          },
+          {
+            "sha": "efc27a45",
+            "author": "dependabot[bot]",
+            "date": "2026-01-12T01:03:16Z",
+            "message": "Bump org.sonatype.central:central-publishing-maven-plugin",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "acdad198",
+            "author": "torakiki",
+            "date": "2026-01-19T14:37:34+01:00",
+            "message": "Updated Sejda and other dependencies",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 2,
+            "deletions": 2
+          },
+          {
+            "sha": "318e567b",
+            "author": "torakiki",
+            "date": "2026-01-19T11:41:57+01:00",
+            "message": "Updated translations",
+            "issue_refs": [],
+            "files_changed": 2,
+            "insertions": 56,
+            "deletions": 55
+          },
+          {
+            "sha": "addfbf80",
+            "author": "dependabot[bot]",
+            "date": "2025-12-08T01:08:15Z",
+            "message": "Bump apple-actions/import-codesign-certs from 5 to 6",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "0f6cf70f",
+            "author": "dependabot[bot]",
+            "date": "2025-11-24T01:18:07Z",
+            "message": "Bump actions/checkout from 5 to 6",
+            "issue_refs": [],
+            "files_changed": 2,
+            "insertions": 2,
+            "deletions": 2
+          },
+          {
+            "sha": "8ea4af70",
+            "author": "dependabot[bot]",
+            "date": "2025-12-22T01:01:17Z",
+            "message": "Bump org.codehaus.mojo:exec-maven-plugin from 3.6.2 to 3.6.3",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "511d9d45",
+            "author": "dependabot[bot]",
+            "date": "2025-12-22T01:00:50Z",
+            "message": "Bump com.soberlemur:soberlemur-parent from 1.0.10 to 1.0.12",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "c03b6008",
+            "author": "dependabot[bot]",
+            "date": "2025-10-27T01:04:45Z",
+            "message": "Bump org.apache.maven.plugins:maven-antrun-plugin from 3.1.0 to 3.2.0",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "009863dc",
+            "author": "torakiki",
+            "date": "2025-10-23T17:38:20+02:00",
+            "message": "Different icon for the \"Set as pace for all\" menu entry",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "6a5e0a37",
+            "author": "torakiki",
+            "date": "2025-10-23T17:07:51+02:00",
+            "message": "[maven-release-plugin] prepare for next development iteration",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "683ff822",
+            "author": "torakiki",
+            "date": "2025-10-23T17:07:44+02:00",
+            "message": "[maven-release-plugin] prepare release v5.4.1",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 23,
+            "deletions": 24
+          },
+          {
+            "sha": "5b261dd7",
+            "author": "torakiki",
+            "date": "2025-10-23T12:56:55+02:00",
+            "message": "Updated translations",
+            "issue_refs": [],
+            "files_changed": 54,
+            "insertions": 220,
+            "deletions": 58
+          },
+          {
+            "sha": "2083ecf5",
+            "author": "torakiki",
+            "date": "2025-10-23T12:12:20+02:00",
+            "message": "close #656: Added a menu entry to the AlternateMix to set the pace for all the rows.",
+            "issue_refs": [
+              "656"
+            ],
+            "files_changed": 2,
+            "insertions": 53,
+            "deletions": 2
+          }
+        ]
+      },
+      "delta": {
+        "range": "v5.4.5..v6.0.0",
+        "calendar_days": 62.9,
+        "commits": 34,
+        "human_commits": 26,
+        "human_contributors": 1,
+        "active_human_days": 8,
+        "active_human_dates": [
+          "2026-02-23",
+          "2026-02-24",
+          "2026-02-25",
+          "2026-03-02",
+          "2026-03-12",
+          "2026-03-24",
+          "2026-03-29",
+          "2026-03-30"
+        ],
         "files_changed": 277,
         "insertions": 23558,
         "deletions": 3289,
@@ -2743,6 +3098,10 @@
         "java_main_churn": 1163,
         "avg_files_per_commit": 15.15,
         "avg_lines_per_commit": 821.85,
+        "traced_all": 1,
+        "traced_human": 1,
+        "delta_traceability_pct": 2.94,
+        "delta_human_traceability_pct": 3.85,
         "top_churn_modules": [
           {
             "module": "pdfsam-i18n",
@@ -2794,12 +3153,268 @@
             "author": "dependabot[bot]",
             "commits": 1
           }
+        ],
+        "sample_commits": [
+          {
+            "sha": "13a2f568",
+            "author": "torakiki",
+            "date": "2026-03-30T16:30:38+02:00",
+            "message": "[maven-release-plugin] prepare release v6.0.0",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "1453cfa2",
+            "author": "torakiki",
+            "date": "2026-03-30T16:20:44+02:00",
+            "message": "Upgraded translations",
+            "issue_refs": [],
+            "files_changed": 55,
+            "insertions": 3032,
+            "deletions": 849
+          },
+          {
+            "sha": "594ae743",
+            "author": "torakiki",
+            "date": "2026-03-30T16:03:36+02:00",
+            "message": "Added missing javafx.media module",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "1839fb73",
+            "author": "torakiki",
+            "date": "2026-03-30T10:13:34+02:00",
+            "message": "[maven-release-plugin] prepare for next development iteration",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "10874011",
+            "author": "torakiki",
+            "date": "2026-03-30T10:13:29+02:00",
+            "message": "[maven-release-plugin] prepare release v6.0.0",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 23,
+            "deletions": 24
+          },
+          {
+            "sha": "a810b1a7",
+            "author": "torakiki",
+            "date": "2026-03-30T09:41:35+02:00",
+            "message": "Close #784: dropping a directory to the PDF output field results in the filed being auto-populated with a PDF output file called \"PDFsam_TOOL.pdf\" in the dropped directory",
+            "issue_refs": [
+              "784"
+            ],
+            "files_changed": 5,
+            "insertions": 34,
+            "deletions": 9
+          },
+          {
+            "sha": "e7a3b9e1",
+            "author": "torakiki",
+            "date": "2026-03-30T09:39:06+02:00",
+            "message": "fixed test for the new compression policy combo",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 3,
+            "deletions": 3
+          },
+          {
+            "sha": "0b0db0bb",
+            "author": "torakiki",
+            "date": "2026-03-29T12:21:34+02:00",
+            "message": "Moved Compress from a boolean to a 3 values Enum",
+            "issue_refs": [],
+            "files_changed": 34,
+            "insertions": 278,
+            "deletions": 212
+          },
+          {
+            "sha": "90029a16",
+            "author": "torakiki",
+            "date": "2026-03-24T16:14:56+01:00",
+            "message": "Moved all the release pipeline to GitHub action. Added MSI and MSIX creation with code sign through Azure. Removed javafx .jar dependencies in release in favor of jdk+fx (a jdk with javafx modules)",
+            "issue_refs": [],
+            "files_changed": 65,
+            "insertions": 426,
+            "deletions": 134
+          },
+          {
+            "sha": "16a85fac",
+            "author": "torakiki",
+            "date": "2026-03-12T11:00:59+01:00",
+            "message": "gitignore with .claude folder",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 0
+          },
+          {
+            "sha": "921fa6bd",
+            "author": "torakiki",
+            "date": "2026-03-12T11:00:09+01:00",
+            "message": "Upgraded parent",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 1
+          },
+          {
+            "sha": "ec3d6741",
+            "author": "torakiki",
+            "date": "2026-03-02T17:00:42+01:00",
+            "message": "[maven-release-plugin] prepare for next development iteration",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "6f1973fd",
+            "author": "torakiki",
+            "date": "2026-03-02T17:00:36+01:00",
+            "message": "[maven-release-plugin] prepare release v6.0.0.M1",
+            "issue_refs": [],
+            "files_changed": 21,
+            "insertions": 22,
+            "deletions": 22
+          },
+          {
+            "sha": "5de8eaba",
+            "author": "torakiki",
+            "date": "2026-03-02T16:58:56+01:00",
+            "message": "Fixed flaky tests",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 5,
+            "deletions": 0
+          },
+          {
+            "sha": "5e0a66a7",
+            "author": "torakiki",
+            "date": "2026-03-02T12:40:05+01:00",
+            "message": "Copyright year",
+            "issue_refs": [],
+            "files_changed": 3,
+            "insertions": 5,
+            "deletions": 5
+          },
+          {
+            "sha": "4d6922c5",
+            "author": "torakiki",
+            "date": "2026-02-25T10:17:20+01:00",
+            "message": "Enable preview features used by tests in pdfsam-service module",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 0
+          },
+          {
+            "sha": "02deab82",
+            "author": "torakiki",
+            "date": "2026-02-25T09:38:03+01:00",
+            "message": "Fixed test",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 3
+          },
+          {
+            "sha": "57d488ae",
+            "author": "torakiki",
+            "date": "2026-02-24T17:36:08+01:00",
+            "message": "Updated jdk version in actions",
+            "issue_refs": [],
+            "files_changed": 2,
+            "insertions": 2,
+            "deletions": 2
+          },
+          {
+            "sha": "910f347a",
+            "author": "torakiki",
+            "date": "2026-02-24T17:30:34+01:00",
+            "message": "Updated translations",
+            "issue_refs": [],
+            "files_changed": 61,
+            "insertions": 19522,
+            "deletions": 2191
+          },
+          {
+            "sha": "b53bcc94",
+            "author": "torakiki",
+            "date": "2026-02-24T14:49:53+01:00",
+            "message": "Workaround for the index column width bug https://bugs.openjdk.org/browse/JDK-8361210 Waiting for next releases of JavaFX to fix it.",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 0
+          },
+          {
+            "sha": "0696ed72",
+            "author": "torakiki",
+            "date": "2026-02-24T14:22:16+01:00",
+            "message": "Fixed truncated label after migrating to javafx 25",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 1,
+            "deletions": 0
+          },
+          {
+            "sha": "01856ded",
+            "author": "torakiki",
+            "date": "2026-02-24T14:21:51+01:00",
+            "message": "Removed use of deprecated methods",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 3,
+            "deletions": 2
+          },
+          {
+            "sha": "0645d657",
+            "author": "torakiki",
+            "date": "2026-02-24T11:47:58+01:00",
+            "message": "Removed use of deprecated methods",
+            "issue_refs": [],
+            "files_changed": 2,
+            "insertions": 4,
+            "deletions": 2
+          },
+          {
+            "sha": "f1cdd745",
+            "author": "torakiki",
+            "date": "2026-02-24T11:44:11+01:00",
+            "message": "Use --enable-preview for structured concurrency",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 4,
+            "deletions": 3
+          },
+          {
+            "sha": "4729a8cc",
+            "author": "torakiki",
+            "date": "2026-02-24T11:41:07+01:00",
+            "message": "Use jdk25 structured concurrency",
+            "issue_refs": [],
+            "files_changed": 1,
+            "insertions": 4,
+            "deletions": 5
+          }
         ]
       },
       "traceability": {
+        "v1_recent_200_commits_traced": 27,
+        "v1_recent_200_traceability_pct": 13.5,
         "delta_commits_with_issue_ref": 1,
         "delta_traceability_pct": 2.94,
-        "delta_human_traceability_pct": 3.7,
+        "delta_human_traceability_pct": 3.85,
         "recent_200_commits_traced": 15,
         "recent_200_traceability_pct": 7.5
       },
@@ -3061,40 +3676,140 @@
     "github": {
       "tool": "gh-cli / github-rest-api",
       "connected": true,
+      "last_enhancement_label_date": "2017-10-22",
+      "snapshots": {
+        "v1": {
+          "closed_bugs": 46,
+          "open_bugs": 2,
+          "defect_density_closed": 2.94,
+          "defect_density_total": 3.07,
+          "mttr_mean_days": 38.76,
+          "mttr_median_days": 0.99,
+          "dre_proxy_pct": 95.83,
+          "bugs_n": 46,
+          "closed_enh": 62,
+          "open_enh": 2,
+          "cr_closure_rate_pct": 96.88,
+          "cr_impl_mean_days": 161.11,
+          "cr_impl_median_days": 7.21,
+          "enh_n": 62,
+          "pr_merge_mean_days": 10.38,
+          "pr_merge_median_days": 7.53,
+          "pr_n": 5
+        },
+        "v2": {
+          "closed_bugs": 46,
+          "open_bugs": 2,
+          "defect_density_closed": 2.86,
+          "defect_density_total": 2.98,
+          "mttr_mean_days": 38.76,
+          "mttr_median_days": 0.99,
+          "dre_proxy_pct": 95.83,
+          "bugs_n": 46,
+          "closed_enh": 62,
+          "open_enh": 2,
+          "cr_closure_rate_pct": 96.88,
+          "cr_impl_mean_days": 161.11,
+          "cr_impl_median_days": 7.21,
+          "enh_n": 62,
+          "pr_merge_mean_days": 8.86,
+          "pr_merge_median_days": 4.4,
+          "pr_n": 6
+        },
+        "all": {
+          "closed_bugs": 47,
+          "open_bugs": 2,
+          "defect_density_closed": 2.92,
+          "defect_density_total": 3.04,
+          "mttr_mean_days": 38.4,
+          "mttr_median_days": 1.0,
+          "dre_proxy_pct": 95.92,
+          "bugs_n": 47,
+          "closed_enh": 62,
+          "open_enh": 2,
+          "cr_closure_rate_pct": 96.88,
+          "cr_impl_mean_days": 161.11,
+          "cr_impl_median_days": 7.21,
+          "enh_n": 62,
+          "pr_merge_mean_days": 8.86,
+          "pr_merge_median_days": 3.66,
+          "pr_n": 14
+        }
+      },
       "issues": {
         "closed_bugs": 47,
         "open_bugs": 2,
         "closed_enhancements": 62,
         "open_enhancements": 2,
-        "total_closed_issues": 537,
+        "total_closed_issues": 538,
         "bugs_sample_size": 47,
         "enhancements_sample_size": 62
       },
       "quality": {
+        "defect_density_closed_v1_per_ksloc": 2.94,
         "defect_density_closed_per_ksloc": 2.92,
         "defect_density_total_per_ksloc": 3.04,
+        "mttr_mean_v1_days": 38.76,
+        "mttr_median_v1_days": 0.99,
         "mttr_mean_days": 38.4,
         "mttr_median_days": 1.0,
+        "dre_proxy_v1_pct": 95.83,
         "dre_proxy_pct": 95.92,
         "dre_note": "Computed as Closed Bugs / (Closed + Open Bugs) since internal pre-release QA defect counts are not public."
       },
       "requirements_change": {
+        "window_v1_changed_enhancements": 0,
+        "window_v1_all_issues_activity": 24,
+        "requirements_volatility_v1_pct": 0.0,
+        "requirement_stability_v1_pct": 100.0,
         "window_changed_enhancements": 0,
         "window_baseline_enhancements": 64,
         "window_all_issues_activity": 9,
         "window_source": "github-enhancement-window",
         "requirements_volatility_pct": 0.0,
         "requirement_stability_pct": 100.0,
+        "cr_closure_rate_v1_pct": 96.88,
         "cr_closure_rate_pct": 96.88,
+        "change_impl_time_mean_v1_days": 161.11,
         "change_impl_time_mean_days": 161.11,
         "change_impl_time_median_days": 7.21
       },
       "review_efficiency": {
+        "merged_prs_v1_sampled": 5,
+        "pr_merge_time_mean_v1_days": 10.38,
         "merged_prs_sampled": 14,
         "pr_merge_time_mean_days": 8.86,
         "pr_merge_time_median_days": 3.66,
         "note": "Internal code-review hours are unavailable in public OSS repos; PR created-to-merged turnaround is used as the review efficiency proxy."
       }
+    },
+    "maven_v1": {
+      "tool": "maven-surefire / jacoco",
+      "tag": "v5.4.5",
+      "surefire_suites": 190,
+      "modules_with_reports": [
+        "pdfsam-basic",
+        "pdfsam-core",
+        "pdfsam-fonts",
+        "pdfsam-gui",
+        "pdfsam-i18n",
+        "pdfsam-model",
+        "pdfsam-persistence",
+        "pdfsam-service",
+        "pdfsam-tools",
+        "pdfsam-ui-components"
+      ],
+      "tests_total": 706,
+      "tests_executed": 704,
+      "tests_passed": 698,
+      "tests_failures": 1,
+      "tests_errors": 5,
+      "tests_skipped": 2,
+      "test_pass_rate_pct": 99.15,
+      "jacoco_reports_found": 17,
+      "line_coverage_pct": 53.85,
+      "branch_coverage_pct": 45.0,
+      "note": "All metrics parsed directly from Maven XML reports."
     },
     "maven": {
       "tool": "maven-surefire / jacoco",
@@ -3125,27 +3840,115 @@
       "note": "All metrics parsed directly from Maven XML reports."
     },
     "cocomo": {
-      "tool": "cocomo-ii-model",
+      "tool": "basic-cocomo-i-organic",
+      "model_name": "Basic COCOMO I (Organic Mode)",
+      "constants": {
+        "a": 2.4,
+        "b": 1.05,
+        "c": 2.5,
+        "d": 0.38
+      },
+      "monthly_rate_usd": 6800.0,
+      "ksloc_v1": 15.646,
       "ksloc": 16.099,
-      "effort_estimate_pm": 62.44,
-      "estimated_schedule_months": 13.66,
-      "implied_team_size": 4.57,
-      "estimated_full_rebuild_cost_usd": 312200.0,
+      "effort_estimate_v1_pm": 43.09,
+      "effort_estimate_pm": 44.4,
+      "estimated_schedule_months_v1": 10.45,
+      "estimated_schedule_months": 10.57,
+      "implied_team_size": 4.2,
+      "estimated_full_rebuild_cost_v1_usd": 292984.0,
+      "estimated_full_rebuild_cost_usd": 301897.0,
+      "mode_comparison": {
+        "organic": {
+          "pm": 44.4,
+          "tdev_months": 10.57,
+          "tdev_days": 321.6,
+          "avg_team_size": 4.2,
+          "cost_usd": 301897.0
+        },
+        "semi_detached": {
+          "pm": 67.41,
+          "tdev_months": 10.91,
+          "tdev_days": 332.2,
+          "avg_team_size": 6.18,
+          "cost_usd": 458400.0
+        },
+        "embedded": {
+          "pm": 101.03,
+          "tdev_months": 10.95,
+          "tdev_days": 333.3,
+          "avg_team_size": 9.23,
+          "cost_usd": 687021.0
+        }
+      },
+      "delta_v1": {
+        "java_insertions": 193,
+        "java_deletions": 49,
+        "added_loc": 144,
+        "modified_loc": 49,
+        "raw_java_churn_lines": 242,
+        "delta_ksloc": 0.144,
+        "effort_pm": 0.31,
+        "planned_schedule_months": 1.61,
+        "planned_schedule_days": 49.0,
+        "actual_calendar_days": 124.1,
+        "schedule_variance_days": 75.1,
+        "schedule_variance_pct": 153.3,
+        "active_human_days": 4,
+        "human_contributors": 2,
+        "actual_effort_pm_proxy": 0.18,
+        "calendar_fte_ceiling_pm": 8.15,
+        "monthly_rate_usd": 6800.0,
+        "planned_cost_ev_usd": 2133.0,
+        "actual_cost_est_ac_usd": 1236.0,
+        "cost_variance_usd": 897.0,
+        "cost_variance_pct": 42.0,
+        "cpi": 1.73,
+        "fte_ceiling_cost_usd": 55445.0
+      },
+      "delta_v2": {
+        "java_insertions": 813,
+        "java_deletions": 350,
+        "added_loc": 463,
+        "modified_loc": 350,
+        "raw_java_churn_lines": 1163,
+        "delta_ksloc": 0.463,
+        "effort_pm": 1.07,
+        "planned_schedule_months": 2.56,
+        "planned_schedule_days": 78.1,
+        "actual_calendar_days": 62.9,
+        "schedule_variance_days": -15.2,
+        "schedule_variance_pct": -19.4,
+        "active_human_days": 8,
+        "human_contributors": 1,
+        "actual_effort_pm_proxy": 0.36,
+        "calendar_fte_ceiling_pm": 2.07,
+        "monthly_rate_usd": 6800.0,
+        "planned_cost_ev_usd": 7271.0,
+        "actual_cost_est_ac_usd": 2473.0,
+        "cost_variance_usd": 4798.0,
+        "cost_variance_pct": 66.0,
+        "cpi": 2.94,
+        "fte_ceiling_cost_usd": 14051.0
+      },
       "delta_java_churn_lines": 1163,
       "delta_all_churn_lines": 26847,
-      "delta_ksloc": 1.163,
-      "delta_effort_estimate_pm": 3.47,
-      "delta_planned_schedule_days": 165.9,
+      "delta_ksloc": 0.463,
+      "delta_effort_estimate_pm": 1.07,
+      "delta_planned_schedule_days": 78.1,
       "delta_actual_calendar_days": 62.9,
-      "schedule_variance_days": -103.0,
-      "schedule_variance_pct": -62.1,
-      "cost_variance": null,
-      "delta_estimated_cost_usd": 17350.0,
+      "schedule_variance_days": -15.2,
+      "schedule_variance_pct": -19.4,
+      "cost_variance": 4798.0,
+      "cost_variance_pct": 66.0,
+      "planned_cost_ev_usd": 7271.0,
+      "actual_cost_est_ac_usd": 2473.0,
+      "delta_estimated_cost_usd": 7271.0,
       "assumptions": [
-        "COCOMO II nominal parameters: A=2.94, E=1.0997, F=0.3179 (all cost drivers assumed nominal = 1.0).",
-        "Delta effort uses production Java churn only (1,163 lines in src/main/java/*.java), excluding translations/configs/docs.",
-        "Cost variance is marked N/A (unavailable) because actual developer hours, salaries, and budgets are not publicly disclosed for open-source projects.",
-        "Illustrative equivalent cost uses $5,000/person-month nominal baseline."
+        "Model: Basic COCOMO I Organic Mode (Boehm, 1981): Effort = 2.4 \u00d7 KSLOC^1.05; Schedule = 2.5 \u00d7 PM^0.38 months.",
+        "Release delta size uses net added production Java code (463 LOC = 0.463 KSLOC in src/main/java/*.java), excluding .po translations, configs, and replaced/deleted lines.",
+        "Cost benchmark: $6,800 USD/person-month (Italy loaded senior Java developer employer cost for Sober Lemur S.r.l., ~EUR 55,000 RAL + INPS/INAIL/TFR overhead).",
+        "Cost Variance (CV = EV \u2212 AC) is a transparent model estimate because private OSS payroll is unavailable: EV = 1.07 PM \u00d7 $6,800 = $7,271; AC proxy = 8 active dev days / 22 = 0.36 PM \u00d7 $6,800 = $2,473 (100% calendar FTE ceiling: 2.07 PM / $14,051)."
       ]
     }
   }

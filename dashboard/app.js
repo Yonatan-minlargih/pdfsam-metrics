@@ -36,9 +36,24 @@ function fmt(val) {
   return String(val);
 }
 
-function fmtDelta(delta) {
+function fmtMetricValue(val, unit = "") {
+  if (val === null || val === undefined) return "—";
+  if (typeof val === "number" && unit === "USD") {
+    const absStr = Math.abs(val).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    return val < 0 ? `-$${absStr}` : `+$${absStr}`;
+  }
+  return fmt(val);
+}
+
+function fmtDelta(delta, unit = "") {
   if (!delta || delta.abs === null || delta.abs === undefined) return "—";
   const sign = delta.abs > 0 ? "+" : "";
+  if (unit === "USD") {
+    const absStr = Math.abs(delta.abs).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    const valStr = delta.abs < 0 ? `-$${absStr}` : `+$${absStr}`;
+    const pct = delta.pct !== null && delta.pct !== undefined ? ` (${sign}${delta.pct}%)` : "";
+    return `${valStr}${pct}`;
+  }
   const pct = delta.pct !== null && delta.pct !== undefined ? ` (${sign}${delta.pct}%)` : "";
   return `${sign}${fmt(delta.abs)}${pct}`;
 }
@@ -96,13 +111,16 @@ function renderOverview(data) {
   const mv = data.details.maven;
   const co = data.details.cocomo;
 
+  const mv1 = data.details.maven_v1 || {};
+  const dv2 = co.delta_v2 || {};
+
   const kpis = [
     { label: `Source Lines of Code (${v2})`, val: fmt(c2.main_sloc), sub: `${v1}: ${fmt(c1.main_sloc)}` },
     { label: "Java Classes & Types", val: fmt(j2.total_type_declarations), sub: `${j2.files_analyzed} source files` },
-    { label: "Test Line Coverage", val: mv.line_coverage_pct !== null ? `${mv.line_coverage_pct}%` : "N/A", sub: mv.branch_coverage_pct !== null ? `Branch: ${mv.branch_coverage_pct}%` : "" },
+    { label: "Test Line Coverage", val: mv.line_coverage_pct !== null ? `${mv.line_coverage_pct}%` : "N/A", sub: mv1.line_coverage_pct != null ? `${v1}: ${mv1.line_coverage_pct}% · Branch: ${mv.branch_coverage_pct}%` : (mv.branch_coverage_pct !== null ? `Branch: ${mv.branch_coverage_pct}%` : "") },
     { label: "Test Pass Rate", val: mv.test_pass_rate_pct !== null ? `${mv.test_pass_rate_pct}%` : "N/A", sub: `${mv.tests_passed}/${mv.tests_executed} passed` },
-    { label: "Maintainability Index", val: `${fmt(j2.complexity.maintainability_index_avg)} / 100`, sub: `Avg. complexity: ${j2.complexity.avg_cc_per_method}` },
-    { label: "Code Duplication", val: `${fmt(j2.duplication.duplication_pct)}%`, sub: `${fmt(j2.duplication.duplicated_lines)} duplicated lines` },
+    { label: "Full Rebuild Cost (COCOMO I)", val: `$${fmt(co.estimated_full_rebuild_cost_usd)}`, sub: `${fmt(co.effort_estimate_pm)} person-months` },
+    { label: "Cost Variance (Earned Value)", val: dv2.cost_variance_usd != null ? `${dv2.cost_variance_usd >= 0 ? "+" : "-"}$${fmt(Math.abs(dv2.cost_variance_usd))}` : "N/A", sub: dv2.cpi != null ? `Cost Performance Index: ${dv2.cpi}` : "" },
   ];
   document.getElementById("kpiGrid").innerHTML = kpis
     .map(k => `<div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div>${k.sub ? `<div class="kpi-sub">${k.sub}</div>` : ""}</div>`)
@@ -114,7 +132,7 @@ function renderOverview(data) {
     ["Target Release", `${v2} (${data.project.versions.v2_date || "—"})`],
     ["History Span", `${(git.history_span_months / 12).toFixed(1)} years (${git.v2_commit_count.toLocaleString()} commits)`],
     ["Closed Bug Reports", `${gh.issues.closed_bugs} (median repair: ${fmt(gh.quality.mttr_median_days)} days)`],
-    ["Production Java Churn", `${fmt(co.delta_java_churn_lines)} lines (${fmt(co.delta_effort_estimate_pm)} person-months)`],
+    ["Maintainability / Duplication", `${fmt(j2.complexity.maintainability_index_avg)} / 100 · ${fmt(j2.duplication.duplication_pct)}% dup`],
   ];
   document.getElementById("essentialsGrid").innerHTML = details
     .map(([k, v]) => `<div class="detail-item"><dt>${k}</dt><dd>${v}</dd></div>`)
@@ -144,16 +162,46 @@ function renderOverview(data) {
   });
   document.getElementById("healthLegend").innerHTML = [
     ["good", "Good"], ["warn", "Warning"], ["risk", "At Risk"], ["info", "Informational"], ["na", "Not Available"],
-  ].map(([k, lbl]) => `<span class="badge badge-${k}">${lbl}: ${counts[k]}</span>`).join("");
+  ].filter(([k]) => k !== "na" || counts.na > 0)
+   .map(([k, lbl]) => `<span class="badge badge-${k}">${lbl}: ${counts[k]}</span>`).join("");
 
   // Highlights
   const highlights = [
-    `<strong>Code changes:</strong> ${git.delta.commits} commits across ${git.delta.files_changed} files (${fmt(git.delta.java_main_churn)} production Java lines changed).`,
+    `<strong>Code changes:</strong> ${git.delta.commits} commits across ${git.delta.files_changed} files (${fmt(git.delta.java_main_churn)} production Java lines changed; ${fmt(dv2.added_loc)} net added lines).`,
     `<strong>Defects &amp; enhancements:</strong> ${gh.issues.closed_bugs} closed bugs (${gh.quality.dre_proxy_pct}% Defect Removal Efficiency) and ${gh.issues.closed_enhancements}/${gh.issues.closed_enhancements + gh.issues.open_enhancements} enhancements closed.`,
     `<strong>Commit traceability:</strong> ${fmt(git.traceability.recent_200_traceability_pct)}% of the latest 200 commits reference an issue ID.`,
     `<strong>Automated tests:</strong> ${mv.tests_passed}/${mv.tests_executed} passed across ${mv.surefire_suites} suites; JaCoCo line coverage measured across ${mv.jacoco_reports_found} modules.`,
   ];
   document.getElementById("highlightsBox").innerHTML = `<ul>${highlights.map(h => `<li>${h}</li>`).join("")}</ul>`;
+
+  // Basic COCOMO I Mode Comparison & Release Delta Earned Value
+  const mc = co.mode_comparison || {};
+  const modelRows = [
+    ["Organic Mode (Selected — small, familiar team, < 50 KSLOC)", mc.organic],
+    ["Semi-Detached Mode (Comparison)", mc.semi_detached],
+    ["Embedded Mode (Comparison)", mc.embedded],
+  ].filter(([, r]) => r);
+  document.querySelector("#cocomoModelTable tbody").innerHTML = modelRows.map(([name, r], idx) => `
+    <tr>
+      <td>${idx === 0 ? `<strong>${name}</strong>` : name}</td>
+      <td>${idx === 0 ? `<strong>${fmt(r.pm)}</strong>` : fmt(r.pm)}</td>
+      <td>${fmt(r.tdev_months)}</td>
+      <td>${fmt(r.avg_team_size)}</td>
+      <td>${idx === 0 ? `<strong>$${fmt(r.cost_usd)}</strong>` : `$${fmt(r.cost_usd)}`}</td>
+    </tr>
+  `).join("");
+
+  const deltaItems = [
+    ["Net Added Java Size", `${fmt(dv2.added_loc)} lines (${fmt(dv2.delta_ksloc)} thousand lines)`],
+    ["Planned Release Effort", `${fmt(dv2.effort_pm)} person-months (${fmt(dv2.planned_schedule_days)} days est.)`],
+    ["Observed Active Effort (Proxy)", `${fmt(dv2.actual_effort_pm_proxy)} person-months (${dv2.active_human_days} active dev days)`],
+    ["Benchmark Labor Rate", `$${fmt(co.monthly_rate_usd)} / person-month (Italy loaded rate)`],
+    ["Planned Value (Earned Value)", `$${fmt(dv2.planned_cost_ev_usd)}`],
+    ["Estimated Actual Cost", `$${fmt(dv2.actual_cost_est_ac_usd)}`],
+  ];
+  document.getElementById("cocomoDeltaGrid").innerHTML = deltaItems
+    .map(([k, v]) => `<div class="detail-item"><dt>${k}</dt><dd>${v}</dd></div>`)
+    .join("");
 
   // CK Chart
   const ck1 = data.details.java.v1.ck_metrics;
@@ -219,9 +267,9 @@ function renderMetricsTable(data) {
         <div class="unit-sub">${UNIT_LABELS[m.unit] || m.unit}</div>
       </td>
       <td><code>${m.goal} / ${m.question}</code></td>
-      <td>${fmt(m.v1)}</td>
-      <td><strong>${fmt(m.v2)}</strong></td>
-      <td>${fmtDelta(m.delta)}</td>
+      <td>${fmtMetricValue(m.v1, m.unit)}</td>
+      <td><strong>${fmtMetricValue(m.v2, m.unit)}</strong></td>
+      <td>${fmtDelta(m.delta, m.unit)}</td>
       <td>${m.tool}</td>
       <td>${m.benchmark}</td>
       <td><span class="badge badge-${m.status}">${statusLabel(m.status)}</span></td>

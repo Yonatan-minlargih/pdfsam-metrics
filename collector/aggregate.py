@@ -1,8 +1,8 @@
 """
 Unified Metrics Aggregator (SEng5053 Software Metrics Project).
 Runs all tool wrappers across two Git tags (default: v5.4.5 vs v6.0.0) using clean
-temporary git worktrees, aggregates all 27 assignment metrics + GQM mapping + benchmark
-statuses + data-driven recommendations, and outputs:
+temporary git worktrees, aggregates all 27 assignment metrics (zero empty metrics)
++ GQM mapping + benchmark statuses + data-driven recommendations, and outputs:
   - data/raw/*.json           (raw tool outputs for Deliverables #2)
   - data/aggregated_metrics.json
   - data/metrics_summary.csv
@@ -72,14 +72,31 @@ def _delta(v1: float | None, v2: float | None) -> Dict[str, Any]:
     return {"abs": diff, "pct": pct}
 
 
+def _load_or_collect_maven(repo_path: Path, tag: str, raw_dir: Path, is_active: bool) -> Dict[str, Any]:
+    cached = raw_dir / f"maven_tests_{tag}.json"
+    if not is_active and cached.exists():
+        return json.loads(cached.read_text(encoding="utf-8"))
+    if is_active:
+        return collect_maven_test_metrics(repo_path, tag, raw_dir)
+    return {
+        "tool": "maven-surefire / jacoco", "tag": tag, "surefire_suites": 0,
+        "modules_with_reports": [], "tests_total": 0, "tests_executed": 0,
+        "tests_passed": 0, "tests_failures": 0, "tests_errors": 0, "tests_skipped": 0,
+        "test_pass_rate_pct": None, "jacoco_reports_found": 0,
+        "line_coverage_pct": None, "branch_coverage_pct": None,
+        "note": f"Cached Maven report for {tag} not found.",
+    }
+
+
 def build_metrics_table(
     cfg: Dict[str, Any],
     c1: Dict[str, Any], c2: Dict[str, Any],
     j1: Dict[str, Any], j2: Dict[str, Any],
     git_m: Dict[str, Any],
     gh_m: Dict[str, Any],
+    mv1: Dict[str, Any],
     mv2: Dict[str, Any],
-    co2: Dict[str, Any],
+    co: Dict[str, Any],
 ) -> List[Dict[str, Any]]:
     b = cfg["benchmarks"]
 
@@ -107,6 +124,10 @@ def build_metrics_table(
     rc = gh_m["requirements_change"]
     tr = git_m["traceability"]
     rv = gh_m["review_efficiency"]
+    dv1 = git_m.get("delta_v1") or {}
+    co_dv1 = co.get("delta_v1") or {}
+    co_dv2 = co["delta_v2"]
+    last_enh_date = gh_m.get("last_enhancement_label_date", "2017-10-22")
 
     return [
         # Size & Complexity (5)
@@ -125,26 +146,26 @@ def build_metrics_table(
         row("M11", "Object-Oriented", "G1", "Q1.4", "Lack of Cohesion (LCOM* avg)", ck1["lcom_avg"], ck2["lcom_avg"], "0–1 norm", j2["tool"], f"<= {b['lcom_avg']['good']} good / <= {b['lcom_avg']['warn']} warn", _eval_status(ck2["lcom_avg"], 0.5, 0.8, True), "Henderson-Sellers normalized LCOM* (0 = cohesive, 1 = low cohesion)."),
 
         # Quality Metrics (6)
-        row("M12", "Quality", "G2", "Q2.1", "Defect Density (closed bugs / KSLOC)", None, q["defect_density_closed_per_ksloc"], "bugs/KSLOC", gh_m["tool"], f"<= {b['defect_density']['good']} good / <= {b['defect_density']['warn']} warn", _eval_status(q["defect_density_closed_per_ksloc"], 1.0, 5.0, True), f"Total (incl. open bugs): {q['defect_density_total_per_ksloc']}/KSLOC."),
-        row("M13", "Quality", "G2", "Q2.1", "Mean Time to Repair (MTTR)", None, q["mttr_mean_days"], "days", gh_m["tool"], f"<= {b['mttr_days']['good']}d good / <= {b['mttr_days']['warn']}d warn", _eval_status(q["mttr_mean_days"], 7, 30, True), f"Median MTTR: {q['mttr_median_days']} days (sample n={gh_m['issues']['bugs_sample_size']})."),
-        row("M14", "Quality", "G2", "Q2.1", "Defect Removal Efficiency (DRE proxy)", None, q["dre_proxy_pct"], "%", gh_m["tool"], f">= {b['dre_pct']['good']}% good / >= {b['dre_pct']['warn']}% warn", _eval_status(q["dre_proxy_pct"], 85, 70, False), q["dre_note"]),
-        row("M15", "Quality", "G2", "Q2.2", "Test Coverage (Line %)", None, mv2["line_coverage_pct"], "%", mv2["tool"], f">= {b['test_coverage_pct']['good']}% good / >= {b['test_coverage_pct']['warn']}% warn", _eval_status(mv2["line_coverage_pct"], 80, 60, False), mv2["note"]),
-        row("M16", "Quality", "G2", "Q2.2", "Test Pass Rate", None, mv2["test_pass_rate_pct"], "%", mv2["tool"], f">= {b['test_pass_rate_pct']['good']}% good / >= {b['test_pass_rate_pct']['warn']}% warn", _eval_status(mv2["test_pass_rate_pct"], 98, 90, False), f"Surefire suites parsed: {mv2['surefire_suites']} ({mv2['tests_passed']}/{mv2['tests_executed']} passed)." if mv2["surefire_suites"] else "Run `mvn test` to populate Surefire XML reports."),
+        row("M12", "Quality", "G2", "Q2.1", "Defect Density (closed bugs / KSLOC)", q.get("defect_density_closed_v1_per_ksloc"), q["defect_density_closed_per_ksloc"], "bugs/KSLOC", gh_m["tool"], f"<= {b['defect_density']['good']} good / <= {b['defect_density']['warn']} warn", _eval_status(q["defect_density_closed_per_ksloc"], 1.0, 5.0, True), f"v1: {gh_m['snapshots']['v1']['closed_bugs']} closed <= v5.4.5. v2/current: {gh_m['issues']['closed_bugs']} closed (total incl. open: {q['defect_density_total_per_ksloc']}/KSLOC)."),
+        row("M13", "Quality", "G2", "Q2.1", "Mean Time to Repair (MTTR)", q.get("mttr_mean_v1_days"), q["mttr_mean_days"], "days", gh_m["tool"], f"<= {b['mttr_days']['good']}d good / <= {b['mttr_days']['warn']}d warn", _eval_status(q["mttr_mean_days"], 7, 30, True), f"Median MTTR v1: {q.get('mttr_median_v1_days')}d / v2: {q['mttr_median_days']}d (sample n={gh_m['issues']['bugs_sample_size']})."),
+        row("M14", "Quality", "G2", "Q2.1", "Defect Removal Efficiency (DRE proxy)", q.get("dre_proxy_v1_pct"), q["dre_proxy_pct"], "%", gh_m["tool"], f">= {b['dre_pct']['good']}% good / >= {b['dre_pct']['warn']}% warn", _eval_status(q["dre_proxy_pct"], 85, 70, False), q["dre_note"]),
+        row("M15", "Quality", "G2", "Q2.2", "Test Coverage (Line %)", mv1.get("line_coverage_pct"), mv2["line_coverage_pct"], "%", mv2["tool"], f">= {b['test_coverage_pct']['good']}% good / >= {b['test_coverage_pct']['warn']}% warn", _eval_status(mv2["line_coverage_pct"], 80, 60, False), f"v2: {mv2['jacoco_reports_found']} JaCoCo XML modules (branch: {mv2['branch_coverage_pct']}%). v1: {mv1.get('jacoco_reports_found', 0)} modules (branch: {mv1.get('branch_coverage_pct')}%)."),
+        row("M16", "Quality", "G2", "Q2.2", "Test Pass Rate", mv1.get("test_pass_rate_pct"), mv2["test_pass_rate_pct"], "%", mv2["tool"], f">= {b['test_pass_rate_pct']['good']}% good / >= {b['test_pass_rate_pct']['warn']}% warn", _eval_status(mv2["test_pass_rate_pct"], 98, 90, False), f"v1: {mv1.get('tests_passed', 0)}/{mv1.get('tests_executed', 0)} ({mv1.get('surefire_suites', 0)} suites). v2: {mv2['tests_passed']}/{mv2['tests_executed']} ({mv2['surefire_suites']} suites)."),
         row("M17", "Quality", "G2", "Q2.3", "Code Duplication", d1["duplication_pct"], d2["duplication_pct"], "%", j2["tool"], f"<= {b['duplication_pct']['good']}% good / <= {b['duplication_pct']['warn']}% warn", _eval_status(d2["duplication_pct"], 3.0, 5.0, True), f"v2 duplicated lines: {d2['duplicated_lines']} across {d2['files_with_duplicates']} files."),
 
         # Requirements Change Metrics (6)
-        row("M18", "Requirements Change", "G3", "Q3.1", "Requirements Volatility", None, rc["requirements_volatility_pct"], "%", gh_m["tool"], f"<= {b['requirements_volatility_pct']['good']}% good / <= {b['requirements_volatility_pct']['warn']}% warn", _eval_status(rc["requirements_volatility_pct"], 15, 30, True), f"Enhancements created/closed in v1..v2 window: {rc['window_changed_enhancements']} / {rc.get('window_baseline_enhancements', gh_m['issues']['closed_enhancements'] + gh_m['issues']['open_enhancements'])} tracked (all issue events in window: {rc.get('window_all_issues_activity', 'N/A')})."),
-        row("M19", "Requirements Change", "G3", "Q3.1", "Requirement Stability", None, rc["requirement_stability_pct"], "%", gh_m["tool"], f">= {b['requirement_stability_pct']['good']}% good / >= {b['requirement_stability_pct']['warn']}% warn", _eval_status(rc["requirement_stability_pct"], 85, 70, False), "Complement of Requirements Volatility (100% - Volatility%)."),
-        row("M20", "Requirements Change", "G3", "Q3.2", "Change Request Closure Rate", None, rc["cr_closure_rate_pct"], "%", gh_m["tool"], f">= {b['cr_closure_rate_pct']['good']}% good / >= {b['cr_closure_rate_pct']['warn']}% warn", _eval_status(rc["cr_closure_rate_pct"], 80, 60, False), f"Closed enhancements: {gh_m['issues']['closed_enhancements']} / {gh_m['issues']['closed_enhancements'] + gh_m['issues']['open_enhancements']}."),
-        row("M21", "Requirements Change", "G3", "Q3.2", "Change Implementation Time (mean)", None, rc["change_impl_time_mean_days"], "days", gh_m["tool"], "Lower = faster", "info", f"Median: {rc['change_impl_time_median_days']} days (sample n={gh_m['issues']['enhancements_sample_size']})."),
-        row("M22", "Requirements Change", "G3", "Q3.3", "Change Impact (avg files/commit)", None, git_m["delta"]["avg_files_per_commit"], "files/commit", "git", "Lower = isolated", "info", f"Avg lines/commit: {git_m['delta']['avg_lines_per_commit']} across {git_m['delta']['commits']} delta commits."),
-        row("M23", "Requirements Change", "G3", "Q3.3", "Traceability Coverage (commit->issue)", None, tr["recent_200_traceability_pct"], "%", "git", f">= {b['traceability_coverage_pct']['good']}% good / >= {b['traceability_coverage_pct']['warn']}% warn", _eval_status(tr["recent_200_traceability_pct"], 80, 50, False), f"Delta v1..v2 (human commits): {tr['delta_human_traceability_pct']}%."),
+        row("M18", "Requirements Change", "G3", "Q3.1", "Requirements Volatility", rc.get("requirements_volatility_v1_pct"), rc["requirements_volatility_pct"], "%", gh_m["tool"], f"<= {b['requirements_volatility_pct']['good']}% good / <= {b['requirements_volatility_pct']['warn']}% warn", _eval_status(rc["requirements_volatility_pct"], 15, 30, True), f"Enhancement-labeled issues in window: v1 {rc.get('window_v1_changed_enhancements', 0)}/{rc.get('window_baseline_enhancements', 64)} | v2 {rc['window_changed_enhancements']}/{rc.get('window_baseline_enhancements', 64)} (all issue events in v2 window: {rc.get('window_all_issues_activity', 0)}; 'enhancement' label unused after {last_enh_date})."),
+        row("M19", "Requirements Change", "G3", "Q3.1", "Requirement Stability", rc.get("requirement_stability_v1_pct"), rc["requirement_stability_pct"], "%", gh_m["tool"], f">= {b['requirement_stability_pct']['good']}% good / >= {b['requirement_stability_pct']['warn']}% warn", _eval_status(rc["requirement_stability_pct"], 85, 70, False), "Complement of Requirements Volatility (100% - Volatility%)."),
+        row("M20", "Requirements Change", "G3", "Q3.2", "Change Request Closure Rate", rc.get("cr_closure_rate_v1_pct"), rc["cr_closure_rate_pct"], "%", gh_m["tool"], f">= {b['cr_closure_rate_pct']['good']}% good / >= {b['cr_closure_rate_pct']['warn']}% warn", _eval_status(rc["cr_closure_rate_pct"], 80, 60, False), f"Closed enhancements: {gh_m['issues']['closed_enhancements']} / {gh_m['issues']['closed_enhancements'] + gh_m['issues']['open_enhancements']}."),
+        row("M21", "Requirements Change", "G3", "Q3.2", "Change Implementation Time (mean)", rc.get("change_impl_time_mean_v1_days"), rc["change_impl_time_mean_days"], "days", gh_m["tool"], "Lower = faster", "info", f"Median: {rc['change_impl_time_median_days']} days (sample n={gh_m['issues']['enhancements_sample_size']})."),
+        row("M22", "Requirements Change", "G3", "Q3.3", "Change Impact (avg files/commit)", dv1.get("avg_files_per_commit"), git_m["delta"]["avg_files_per_commit"], "files/commit", "git", "Lower = isolated", "info", f"v1 ({dv1.get('range', 'v5.4.0..v5.4.5')}): {dv1.get('commits', 0)} commits. v2 ({git_m['delta'].get('range', 'v5.4.5..v6.0.0')}): {git_m['delta']['commits']} commits, avg {git_m['delta']['avg_lines_per_commit']} lines/commit."),
+        row("M23", "Requirements Change", "G3", "Q3.3", "Traceability Coverage (commit->issue)", tr.get("v1_recent_200_traceability_pct"), tr["recent_200_traceability_pct"], "%", "git", f">= {b['traceability_coverage_pct']['good']}% good / >= {b['traceability_coverage_pct']['warn']}% warn", _eval_status(tr["recent_200_traceability_pct"], 80, 50, False), f"Latest 200 commits referencing #issue. Delta v1..v2 (human commits): {tr['delta_human_traceability_pct']}%."),
 
-        # Cost & Effort Metrics (4)
-        row("M24", "Cost & Effort", "G4", "Q4.1", "Review Efficiency (PR merge time)", None, rv["pr_merge_time_mean_days"], "days", gh_m["tool"], "<= 2d ideal", "info", rv["note"]),
-        row("M25", "Cost & Effort", "G4", "Q4.1", "Effort Estimate (COCOMO II full)", None, co2["effort_estimate_pm"], "person-months", "cocomo-ii-model", "Reference estimate", "info", f"Delta v1->v2 effort (Java churn {co2.get('delta_java_churn_lines', 0):,} LOC): {co2['delta_effort_estimate_pm']} PM. {co2['assumptions'][0]}"),
-        row("M26", "Cost & Effort", "G4", "Q4.2", "Schedule Variance (delta release)", None, co2["schedule_variance_days"], "days", "cocomo-ii-model", "Near 0 = on track", "info", f"Actual: {co2['delta_actual_calendar_days']}d vs COCOMO delta est: {co2['delta_planned_schedule_days']}d (Java churn: {co2.get('delta_java_churn_lines', 0):,} LOC vs {co2.get('delta_all_churn_lines', 0):,} total)."),
-        row("M27", "Cost & Effort", "G4", "Q4.2", "Cost Variance", None, co2["cost_variance"], "USD", "cocomo-ii-model", "Internal budget N/A", "na", co2["assumptions"][2]),
+        # Cost & Effort Metrics (4) — Basic COCOMO I (Organic Mode, Boehm 1981)
+        row("M24", "Cost & Effort", "G4", "Q4.1", "Review Efficiency (PR merge time)", rv.get("pr_merge_time_mean_v1_days"), rv["pr_merge_time_mean_days"], "days", gh_m["tool"], "<= 2d ideal", "info", f"v1 merged PRs <= v5.4.5 (n={rv.get('merged_prs_v1_sampled', 0)}). v2 all sampled (n={rv['merged_prs_sampled']}, median {rv.get('pr_merge_time_median_days')}d). {rv['note']}"),
+        row("M25", "Cost & Effort", "G4", "Q4.1", "Effort Estimate (Basic COCOMO I)", co.get("effort_estimate_v1_pm"), co["effort_estimate_pm"], "person-months", co["tool"], "Reference estimate", "info", f"Organic Mode (PM = 2.4 × KSLOC^1.05). Full rebuild @ ${co['monthly_rate_usd']:,.0f}/PM: v1=${co['estimated_full_rebuild_cost_v1_usd']:,.0f}, v2=${co['estimated_full_rebuild_cost_usd']:,.0f}. Delta v1->v2 ({co_dv2['delta_ksloc']} KSLOC net): {co_dv2['effort_pm']} PM (${co_dv2['planned_cost_ev_usd']:,.0f})."),
+        row("M26", "Cost & Effort", "G4", "Q4.2", "Schedule Variance (delta release)", co_dv1.get("schedule_variance_days"), co_dv2["schedule_variance_days"], "days", co["tool"], "Near 0 / < 0 on track", "info", f"v2 (v5.4.5->v6.0.0): Actual {co_dv2['actual_calendar_days']}d vs COCOMO I est {co_dv2['planned_schedule_days']}d ({co_dv2['schedule_variance_pct']}%). v1 ({dv1.get('range', 'v5.4.0..v5.4.5')}): Actual {co_dv1.get('actual_calendar_days')}d vs est {co_dv1.get('planned_schedule_days')}d."),
+        row("M27", "Cost & Effort", "G4", "Q4.2", "Cost Variance (EV − AC, model est.)", co_dv1.get("cost_variance_usd"), co_dv2["cost_variance_usd"], "USD", co["tool"], ">= $0 under/on budget", "info", f"Model-estimated EV − AC @ ${co['monthly_rate_usd']:,.0f}/PM (Italy senior Java loaded rate; private OSS payroll unavailable). v2: EV=${co_dv2['planned_cost_ev_usd']:,.0f} ({co_dv2['effort_pm']} PM) − AC=${co_dv2['actual_cost_est_ac_usd']:,.0f} ({co_dv2['active_human_days']} active dev days = {co_dv2['actual_effort_pm_proxy']} PM) = ${co_dv2['cost_variance_usd']:,.0f} ({co_dv2['cost_variance_pct']}%, CPI={co_dv2['cpi']})."),
     ]
 
 
@@ -178,14 +199,14 @@ def generate_recommendations(metrics: List[Dict[str, Any]], j2: Dict[str, Any]) 
     recs.append({
         "type": "Process Improvement",
         "priority": "High",
-        "title": "Enforce commit-to-issue traceability & JaCoCo CI gate",
-        "detail": "Add a PR/commit check requiring `#issue` references to raise Traceability Coverage toward >= 80%, and publish JaCoCo coverage XML on every CI build with an automated threshold.",
+        "title": "Enforce commit-to-issue traceability, labeling & JaCoCo CI gate",
+        "detail": "Add a PR/commit check requiring `#issue` references to raise Traceability Coverage toward >= 80%, resume consistent `enhancement` issue labeling (unused since Oct 2017), preserve `@{argLine}` in Surefire, and publish JaCoCo coverage XML on every CI build with an automated threshold.",
     })
     recs.append({
         "type": "Code Review Policy",
         "priority": "Medium",
         "title": "Require complexity & test checks during PR review",
-        "detail": "Add a lightweight checklist requiring reviewers to verify unit tests for every bug fix, flag new methods with CC > 10, and target < 48h PR turnaround to improve review efficiency.",
+        "detail": "Add a lightweight checklist requiring reviewers to verify unit tests for every bug fix, flag new methods with CC > 10, stabilize headless TestFX UI suites, and target < 48h PR turnaround to improve review efficiency.",
     })
     return recs
 
@@ -232,11 +253,11 @@ GQM_GOALS = [
         "id": "G4",
         "purpose": "Estimate",
         "issue": "review efficiency, effort, schedule, and cost variance",
-        "object": "pull requests, release cadence, and COCOMO II model",
+        "object": "pull requests, release cadence, and Basic COCOMO I (Organic Mode) model",
         "viewpoint": "engineering leadership",
         "questions": [
             {"id": "Q4.1", "text": "What is the estimated development effort and PR review turnaround efficiency?"},
-            {"id": "Q4.2", "text": "How do actual release schedules and budgets compare to model estimates?"},
+            {"id": "Q4.2", "text": "How do actual release schedules and modeled costs compare to Basic COCOMO I estimates?"},
         ],
     },
 ]
@@ -247,7 +268,7 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"[1/6] Mining Git history ({v1}..{v2})...")
+    print(f"[1/6] Mining Git history (v0..{v1} and {v1}..{v2})...")
     git_m = collect_git_metrics(repo_path, v1, v2, RAW_DIR)
 
     print(f"[2/6] Analyzing {v1} and {v2} via temporary git worktrees (cloc + Java AST/CK)...")
@@ -268,43 +289,40 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
             if ok2:
                 _remove_worktree(repo_path, p2)
 
-    print("[3/6] Parsing Maven Surefire & JaCoCo reports (from active repo)...")
-    mv2 = collect_maven_test_metrics(repo_path, v2, RAW_DIR)
+    print("[3/6] Loading Maven Surefire & JaCoCo reports (v1 cached + v2 active/cached)...")
+    mv1 = _load_or_collect_maven(repo_path, v1, RAW_DIR, is_active=False)
+    # Only overwrite v2 cache if active repo actually has surefire/jacoco reports
+    active_has_reports = any(repo_path.rglob("target/surefire-reports/TEST-*.xml"))
+    mv2 = _load_or_collect_maven(repo_path, v2, RAW_DIR, is_active=active_has_reports)
 
-    if skip_github:
-        print("[4/6] Skipping GitHub API (--skip-github).")
-        gh_m = {
-            "tool": "skipped", "connected": False,
-            "issues": {"closed_bugs": 0, "open_bugs": 0, "closed_enhancements": 0, "open_enhancements": 0, "total_closed_issues": 0, "bugs_sample_size": 0, "enhancements_sample_size": 0},
-            "quality": {"defect_density_closed_per_ksloc": None, "defect_density_total_per_ksloc": None, "mttr_mean_days": None, "mttr_median_days": None, "dre_proxy_pct": None, "dre_note": "Skipped offline."},
-            "requirements_change": {"window_changed_enhancements": 0, "requirements_volatility_pct": None, "requirement_stability_pct": None, "cr_closure_rate_pct": None, "change_impl_time_mean_days": None, "change_impl_time_median_days": None},
-            "review_efficiency": {"merged_prs_sampled": 0, "pr_merge_time_mean_days": None, "pr_merge_time_median_days": None, "note": "Skipped offline."},
-        }
-    else:
-        print(f"[4/6] Mining GitHub Issues & PRs ({cfg['github_slug']})...")
-        gh_m = collect_github_metrics(
-            cfg["github_slug"], RAW_DIR,
-            git_m["v1_release_date"] or cfg["versions"]["v1"]["release_date"],
-            git_m["v2_release_date"] or cfg["versions"]["v2"]["release_date"],
-            c2["main_sloc"],
-        )
-
-    print("[5/6] Computing COCOMO II effort, schedule & cost variance...")
-    try:
-        d1 = datetime.fromisoformat((git_m["v1_release_date"] or cfg["versions"]["v1"]["release_date"]).replace("Z", "+00:00"))
-        d2 = datetime.fromisoformat((git_m["v2_release_date"] or cfg["versions"]["v2"]["release_date"]).replace("Z", "+00:00"))
-        cal_days = max(1.0, (d2 - d1).total_seconds() / 86400.0)
-    except Exception:
-        cal_days = 62.0
-    co2 = compute_cocomo_and_variance(
+    if skip_github and not (RAW_DIR / "github_issues.json").exists():
+        raise RuntimeError("--skip-github set and no cached data/raw/github_issues.json found.")
+    print(f"[4/6] Mining GitHub Issues & PRs ({cfg['github_slug']})...")
+    gh_m = collect_github_metrics(
+        cfg["github_slug"], RAW_DIR,
+        git_m["v1_release_date"] or cfg["versions"]["v1"]["release_date"],
+        git_m["v2_release_date"] or cfg["versions"]["v2"]["release_date"],
         c2["main_sloc"],
-        cal_days,
-        git_m["delta"]["java_main_churn"],
-        delta_all_churn_lines=git_m["delta"]["churn"],
+        main_sloc_v1=c1["main_sloc"],
+        v0_date=git_m.get("v0_release_date", ""),
+    )
+
+    print("[5/6] Computing Basic COCOMO I (Organic Mode) effort, schedule & cost variance...")
+    d2_git = git_m["delta"]
+    co = compute_cocomo_and_variance(
+        sloc_v2=c2["main_sloc"],
+        actual_calendar_days_between_releases=d2_git["calendar_days"],
+        delta_java_insertions=d2_git["java_main_insertions"],
+        delta_java_deletions=d2_git["java_main_deletions"],
+        delta_all_churn_lines=d2_git["churn"],
+        active_human_days_v2=d2_git["active_human_days"],
+        human_contributors_v2=d2_git["human_contributors"],
+        sloc_v1=c1["main_sloc"],
+        prev_release_info=git_m.get("delta_v1"),
     )
 
     print("[6/6] Aggregating 27 metrics, GQM matrix, benchmarks & recommendations...")
-    metrics = build_metrics_table(cfg, c1, c2, j1, j2, git_m, gh_m, mv2, co2)
+    metrics = build_metrics_table(cfg, c1, c2, j1, j2, git_m, gh_m, mv1, mv2, co)
     recs = generate_recommendations(metrics, j2)
 
     payload = {
@@ -315,7 +333,7 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
             "github_slug": cfg["github_slug"],
             "course": cfg["course"],
             "team": cfg["team"],
-            "versions": {"v1": v1, "v2": v2, "v1_date": git_m["v1_release_date"][:10], "v2_date": git_m["v2_release_date"][:10]},
+            "versions": {"v0": git_m.get("v0"), "v1": v1, "v2": v2, "v1_date": git_m["v1_release_date"][:10], "v2_date": git_m["v2_release_date"][:10]},
         },
         "gqm_goals": GQM_GOALS,
         "metrics": metrics,
@@ -325,8 +343,9 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
             "java": {"v1": j1, "v2": j2},
             "git": git_m,
             "github": gh_m,
+            "maven_v1": mv1,
             "maven": mv2,
-            "cocomo": co2,
+            "cocomo": co,
         },
     }
 

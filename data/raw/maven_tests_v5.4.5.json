@@ -1,0 +1,28 @@
+{
+  "tool": "maven-surefire / jacoco",
+  "tag": "v5.4.5",
+  "surefire_suites": 190,
+  "modules_with_reports": [
+    "pdfsam-basic",
+    "pdfsam-core",
+    "pdfsam-fonts",
+    "pdfsam-gui",
+    "pdfsam-i18n",
+    "pdfsam-model",
+    "pdfsam-persistence",
+    "pdfsam-service",
+    "pdfsam-tools",
+    "pdfsam-ui-components"
+  ],
+  "tests_total": 706,
+  "tests_executed": 704,
+  "tests_passed": 698,
+  "tests_failures": 1,
+  "tests_errors": 5,
+  "tests_skipped": 2,
+  "test_pass_rate_pct": 99.15,
+  "jacoco_reports_found": 17,
+  "line_coverage_pct": 53.85,
+  "branch_coverage_pct": 45.0,
+  "note": "All metrics parsed directly from Maven XML reports."
+}

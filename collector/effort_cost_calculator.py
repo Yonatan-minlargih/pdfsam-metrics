@@ -1,68 +1,200 @@
 """
-COCOMO II (Basic / Semi-Detached) Effort & Cost Estimator.
-Since open-source repositories do not disclose internal developer salaries, budgets, or
-planned project schedules, this module provides transparent, reproducible estimates and
-explicitly documents every assumption required by Section 3 of the assignment.
+Basic COCOMO I (Boehm, 1981) — Organic Mode Effort, Schedule & Cost Variance Estimator.
+
+Why Basic COCOMO I (Organic Mode)?
+  - PDFsam Basic (16.099 KSLOC, standalone Java/JavaFX desktop application) matches
+    Boehm's Organic mode criteria: small/familiar team, well-understood domain, stable
+    development environment, no tight real-time or embedded hardware constraints, and
+    size well below 50 KSLOC.
+  - Formulas (Boehm, 1981):
+      Effort (PM)   = a * (KSLOC)^b          where a = 2.4, b = 1.05
+      Schedule (mo) = c * (Effort_PM)^d      where c = 2.5, d = 0.38
+      Avg. Staff    = Effort_PM / Schedule_mo
+  - For comparison, Semi-Detached (a=3.0, b=1.12, c=2.5, d=0.35) and Embedded
+    (a=3.6, b=1.20, c=2.5, d=0.32) full-rebuild estimates are also returned.
+
+Cost Variance (Earned Value, CV = EV - AC):
+  - Open-source repositories do not disclose private payroll or invoices. We transparently
+    model Earned Value (EV = planned delta PM * benchmark loaded monthly rate) and Estimated
+    Actual Cost (AC = observed active human dev days / 22 workdays * benchmark rate), using
+    the Italy senior Java developer loaded employer cost benchmark of $6,800 USD/person-month
+    (~EUR 55,000 RAL + INPS/INAIL/TFR overhead for Sober Lemur S.r.l.).
+  - The 100% continuous calendar FTE ceiling is also reported for sensitivity context.
 """
 
 from __future__ import annotations
 
-import math
 from typing import Dict, Any
+
+# Basic COCOMO I (1981) mode coefficients
+MODES: Dict[str, Dict[str, float]] = {
+    "organic": {"a": 2.4, "b": 1.05, "c": 2.5, "d": 0.38},
+    "semi_detached": {"a": 3.0, "b": 1.12, "c": 2.5, "d": 0.35},
+    "embedded": {"a": 3.6, "b": 1.20, "c": 2.5, "d": 0.32},
+}
+
+DEFAULT_MONTHLY_RATE_USD = 6800.0
+WORKDAYS_PER_MONTH = 22.0
+
+
+def _basic_cocomo(ksloc: float, mode: str = "organic", rate_usd: float = DEFAULT_MONTHLY_RATE_USD) -> Dict[str, float]:
+    m = MODES[mode]
+    pm = m["a"] * (ksloc ** m["b"]) if ksloc > 0 else 0.0
+    tdev_mo = m["c"] * (pm ** m["d"]) if pm > 0 else 0.0
+    staff = (pm / tdev_mo) if tdev_mo > 0 else 0.0
+    return {
+        "pm": round(pm, 2),
+        "tdev_months": round(tdev_mo, 2),
+        "tdev_days": round(tdev_mo * 30.44, 1),
+        "avg_team_size": round(staff, 2),
+        "cost_usd": round(pm * rate_usd, 0),
+    }
+
+
+def _compute_delta_release(
+    insertions: int,
+    deletions: int,
+    actual_calendar_days: float,
+    active_human_days: int,
+    human_contributors: int,
+    rate_usd: float = DEFAULT_MONTHLY_RATE_USD,
+) -> Dict[str, Any]:
+    """Compute Basic COCOMO I (Organic) release-delta effort, schedule variance, and cost variance."""
+    net_added_loc = max(0, insertions - deletions)
+    modified_loc = max(0, min(insertions, deletions))
+    raw_churn_loc = max(0, insertions + deletions)
+
+    # Size input: net added production Java KSLOC (avoids double-counting replaced/deleted lines)
+    delta_ksloc = max(net_added_loc / 1000.0, 0.05)
+
+    m = MODES["organic"]
+    delta_pm_raw = m["a"] * (delta_ksloc ** m["b"])
+    delta_tdev_mo = m["c"] * (delta_pm_raw ** m["d"])
+    delta_planned_days = delta_tdev_mo * 30.44
+
+    # Schedule variance: Actual calendar days - Planned COCOMO I days (negative = ahead of schedule)
+    actual_days = max(0.1, actual_calendar_days)
+    sv_days = actual_days - delta_planned_days
+    sv_pct = (sv_days / delta_planned_days) * 100.0 if delta_planned_days > 0 else 0.0
+
+    # Earned Value (EV = planned value of delivered delta) vs Estimated Actual Cost (AC)
+    eff_active_days = max(1, active_human_days)
+    eff_team = max(1, human_contributors)
+    actual_effort_pm = eff_active_days / WORKDAYS_PER_MONTH
+    calendar_fte_ceiling_pm = (actual_days / 30.44) * eff_team
+
+    ev_usd = delta_pm_raw * rate_usd
+    ac_est_usd = actual_effort_pm * rate_usd
+    cv_usd = ev_usd - ac_est_usd  # Earned Value convention: positive = favorable (under budget)
+    cv_pct = (cv_usd / ev_usd) * 100.0 if ev_usd > 0 else 0.0
+    cpi = ev_usd / ac_est_usd if ac_est_usd > 0 else 1.0
+
+    return {
+        "java_insertions": insertions,
+        "java_deletions": deletions,
+        "added_loc": net_added_loc,
+        "modified_loc": modified_loc,
+        "raw_java_churn_lines": raw_churn_loc,
+        "delta_ksloc": round(delta_ksloc, 3),
+        "effort_pm": round(delta_pm_raw, 2),
+        "planned_schedule_months": round(delta_tdev_mo, 2),
+        "planned_schedule_days": round(delta_planned_days, 1),
+        "actual_calendar_days": round(actual_days, 1),
+        "schedule_variance_days": round(sv_days, 1),
+        "schedule_variance_pct": round(sv_pct, 1),
+        "active_human_days": eff_active_days,
+        "human_contributors": eff_team,
+        "actual_effort_pm_proxy": round(actual_effort_pm, 2),
+        "calendar_fte_ceiling_pm": round(calendar_fte_ceiling_pm, 2),
+        "monthly_rate_usd": rate_usd,
+        "planned_cost_ev_usd": round(ev_usd, 0),
+        "actual_cost_est_ac_usd": round(ac_est_usd, 0),
+        "cost_variance_usd": round(cv_usd, 0),
+        "cost_variance_pct": round(cv_pct, 1),
+        "cpi": round(cpi, 2),
+        "fte_ceiling_cost_usd": round(calendar_fte_ceiling_pm * rate_usd, 0),
+    }
 
 
 def compute_cocomo_and_variance(
-    sloc: int,
+    sloc_v2: int,
     actual_calendar_days_between_releases: float,
-    delta_java_churn_lines: int,
+    delta_java_insertions: int,
+    delta_java_deletions: int,
     delta_all_churn_lines: int | None = None,
+    active_human_days_v2: int = 8,
+    human_contributors_v2: int = 1,
+    sloc_v1: int = 0,
+    prev_release_info: Dict[str, Any] | None = None,
+    monthly_rate_usd: float = DEFAULT_MONTHLY_RATE_USD,
 ) -> Dict[str, Any]:
-    ksloc = sloc / 1000.0
-    # COCOMO II Post-Architecture simplified (A=2.94, E=1.0997 nominal, B=3.67, F=0.3179)
-    a, e = 2.94, 1.0997
-    effort_pm = round(a * (ksloc ** e), 2) if ksloc > 0 else 0.0
-    sched_months = round(3.67 * (effort_pm ** 0.3179), 2) if effort_pm > 0 else 0.0
-    avg_team_size = round(effort_pm / sched_months, 2) if sched_months > 0 else 0.0
+    k2 = sloc_v2 / 1000.0
+    k1 = sloc_v1 / 1000.0 if sloc_v1 > 0 else k2
 
-    # Incremental delta effort estimate for v5.4.5 -> v6.0.0 using production Java churn only
-    # (excludes .po translation files, pom.xml, docs, and resources that skew raw git churn)
-    effective_delta_lines = max(delta_java_churn_lines, 0)
-    delta_ksloc = max(effective_delta_lines / 1000.0, 0.05)
-    # Use marginal/equivalent effort ratio against full system (COCOMO II maintenance/delta model)
-    delta_effort_pm = round(a * (delta_ksloc ** e), 2)
-    delta_planned_days = round(3.67 * (delta_effort_pm ** 0.3179) * 30.44, 1)
+    full_v1 = _basic_cocomo(k1, "organic", monthly_rate_usd)
+    full_v2 = _basic_cocomo(k2, "organic", monthly_rate_usd)
+    semi_v2 = _basic_cocomo(k2, "semi_detached", monthly_rate_usd)
+    emb_v2 = _basic_cocomo(k2, "embedded", monthly_rate_usd)
 
-    # Schedule variance: compare actual release cadence vs estimated delta schedule
-    actual_days = round(actual_calendar_days_between_releases, 1)
-    sv_days = round(actual_days - delta_planned_days, 1)
-    sv_pct = round((sv_days / delta_planned_days) * 100.0, 1) if delta_planned_days > 0 else None
+    delta_v2 = _compute_delta_release(
+        insertions=delta_java_insertions,
+        deletions=delta_java_deletions,
+        actual_calendar_days=actual_calendar_days_between_releases,
+        active_human_days=active_human_days_v2,
+        human_contributors=human_contributors_v2,
+        rate_usd=monthly_rate_usd,
+    )
 
-    # Cost variance unavailable publicly (no disclosed budget/rates) -> modeled transparently
-    assumed_monthly_rate_usd = 5000  # illustrative nominal rate for open-source equivalent valuation
-    estimated_cost_usd = round(effort_pm * assumed_monthly_rate_usd, 0)
-    delta_est_cost_usd = round(delta_effort_pm * assumed_monthly_rate_usd, 0)
+    delta_v1 = None
+    if prev_release_info:
+        delta_v1 = _compute_delta_release(
+            insertions=prev_release_info.get("java_main_insertions", 0),
+            deletions=prev_release_info.get("java_main_deletions", 0),
+            actual_calendar_days=prev_release_info.get("calendar_days", 124.1),
+            active_human_days=prev_release_info.get("active_human_days", 4),
+            human_contributors=prev_release_info.get("human_contributors", 1),
+            rate_usd=monthly_rate_usd,
+        )
 
     return {
-        "tool": "cocomo-ii-model",
-        "ksloc": round(ksloc, 3),
-        "effort_estimate_pm": effort_pm,
-        "estimated_schedule_months": sched_months,
-        "implied_team_size": avg_team_size,
-        "estimated_full_rebuild_cost_usd": estimated_cost_usd,
-        "delta_java_churn_lines": effective_delta_lines,
+        "tool": "basic-cocomo-i-organic",
+        "model_name": "Basic COCOMO I (Organic Mode)",
+        "constants": MODES["organic"],
+        "monthly_rate_usd": monthly_rate_usd,
+        "ksloc_v1": round(k1, 3),
+        "ksloc": round(k2, 3),
+        "effort_estimate_v1_pm": full_v1["pm"],
+        "effort_estimate_pm": full_v2["pm"],
+        "estimated_schedule_months_v1": full_v1["tdev_months"],
+        "estimated_schedule_months": full_v2["tdev_months"],
+        "implied_team_size": full_v2["avg_team_size"],
+        "estimated_full_rebuild_cost_v1_usd": full_v1["cost_usd"],
+        "estimated_full_rebuild_cost_usd": full_v2["cost_usd"],
+        "mode_comparison": {
+            "organic": full_v2,
+            "semi_detached": semi_v2,
+            "embedded": emb_v2,
+        },
+        "delta_v1": delta_v1,
+        "delta_v2": delta_v2,
+        # Top-level summary fields for dashboard & report
+        "delta_java_churn_lines": delta_v2["raw_java_churn_lines"],
         "delta_all_churn_lines": delta_all_churn_lines,
-        "delta_ksloc": round(delta_ksloc, 3),
-        "delta_effort_estimate_pm": delta_effort_pm,
-        "delta_planned_schedule_days": delta_planned_days,
-        "delta_actual_calendar_days": actual_days,
-        "schedule_variance_days": sv_days,
-        "schedule_variance_pct": sv_pct,
-        "cost_variance": None,
-        "delta_estimated_cost_usd": delta_est_cost_usd,
+        "delta_ksloc": delta_v2["delta_ksloc"],
+        "delta_effort_estimate_pm": delta_v2["effort_pm"],
+        "delta_planned_schedule_days": delta_v2["planned_schedule_days"],
+        "delta_actual_calendar_days": delta_v2["actual_calendar_days"],
+        "schedule_variance_days": delta_v2["schedule_variance_days"],
+        "schedule_variance_pct": delta_v2["schedule_variance_pct"],
+        "cost_variance": delta_v2["cost_variance_usd"],
+        "cost_variance_pct": delta_v2["cost_variance_pct"],
+        "planned_cost_ev_usd": delta_v2["planned_cost_ev_usd"],
+        "actual_cost_est_ac_usd": delta_v2["actual_cost_est_ac_usd"],
+        "delta_estimated_cost_usd": delta_v2["planned_cost_ev_usd"],
         "assumptions": [
-            "COCOMO II nominal parameters: A=2.94, E=1.0997, F=0.3179 (all cost drivers assumed nominal = 1.0).",
-            f"Delta effort uses production Java churn only ({effective_delta_lines:,} lines in src/main/java/*.java), excluding translations/configs/docs.",
-            "Cost variance is marked N/A (unavailable) because actual developer hours, salaries, and budgets are not publicly disclosed for open-source projects.",
-            f"Illustrative equivalent cost uses ${assumed_monthly_rate_usd:,}/person-month nominal baseline.",
+            "Model: Basic COCOMO I Organic Mode (Boehm, 1981): Effort = 2.4 × KSLOC^1.05; Schedule = 2.5 × PM^0.38 months.",
+            f"Release delta size uses net added production Java code ({delta_v2['added_loc']} LOC = {delta_v2['delta_ksloc']} KSLOC in src/main/java/*.java), excluding .po translations, configs, and replaced/deleted lines.",
+            f"Cost benchmark: ${monthly_rate_usd:,.0f} USD/person-month (Italy loaded senior Java developer employer cost for Sober Lemur S.r.l., ~EUR 55,000 RAL + INPS/INAIL/TFR overhead).",
+            f"Cost Variance (CV = EV − AC) is a transparent model estimate because private OSS payroll is unavailable: EV = {delta_v2['effort_pm']} PM × ${monthly_rate_usd:,.0f} = ${delta_v2['planned_cost_ev_usd']:,.0f}; AC proxy = {delta_v2['active_human_days']} active dev days / 22 = {delta_v2['actual_effort_pm_proxy']} PM × ${monthly_rate_usd:,.0f} = ${delta_v2['actual_cost_est_ac_usd']:,.0f} (100% calendar FTE ceiling: {delta_v2['calendar_fte_ceiling_pm']} PM / ${delta_v2['fte_ceiling_cost_usd']:,.0f}).",
         ],
     }
