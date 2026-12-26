@@ -5,7 +5,7 @@ const expandedMetrics = new Set();
 const TAB_LABELS = {
   overview: "Overview",
   metrics: "All 27 Metrics",
-  gqm: "Goal–Question–Metric",
+  gqm: "GQM Framework",
   hotspots: "Charts & Hotspots",
   pipeline: "Pipeline & Tools",
 };
@@ -315,33 +315,25 @@ function destroyChart(id) {
 
 function setChartDefaults() {
   if (window.Chart) {
-    Chart.defaults.font.family = 'ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
-    Chart.defaults.font.size = 12;
-    Chart.defaults.color = "#52504A";
+    Chart.defaults.font.family = '"Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif';
+    Chart.defaults.font.size = 11.5;
+    Chart.defaults.color = "#605E5C";
   }
 }
 
-const barValuePlugin = {
-  id: "barValueLabels",
-  afterDatasetsDraw(chart) {
-    if (chart.config.type !== "bar" || chart.options.indexAxis === "y") return;
-    const { ctx } = chart;
-    ctx.save();
-    ctx.font = '600 10.5px ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif';
-    ctx.fillStyle = "#4A4842";
-    ctx.textAlign = "center";
-    chart.data.datasets.forEach((ds, di) => {
-      const meta = chart.getDatasetMeta(di);
-      if (meta.hidden) return;
-      meta.data.forEach((bar, idx) => {
-        const val = ds.data[idx];
-        if (val === null || val === undefined) return;
-        ctx.fillText(String(val), bar.x, bar.y - 5);
-      });
-    });
-    ctx.restore();
-  },
-};
+function renderSegBar(barId, legendId, items) {
+  const barEl = document.getElementById(barId);
+  const legEl = document.getElementById(legendId);
+  if (!barEl || !legEl) return;
+  const total = items.reduce((s, it) => s + Math.max(0, Number(it.value) || 0), 0) || 1;
+  barEl.innerHTML = items
+    .filter(it => (Number(it.value) || 0) > 0)
+    .map(it => `<div class="seg-piece" style="width:${((it.value / total) * 100).toFixed(2)}%;background:${it.color};" title="${it.label}: ${it.display ?? it.value}"></div>`)
+    .join("");
+  legEl.innerHTML = items
+    .map(it => `<span class="seg-leg-item"><span class="seg-swatch" style="background:${it.color};"></span><span>${it.label} (${it.display ?? it.value})</span></span>`)
+    .join("");
+}
 
 function switchTab(tabName) {
   hideTooltip();
@@ -353,10 +345,15 @@ function switchTab(tabName) {
   document.querySelectorAll(".tab-panel").forEach(panel => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
-  document.getElementById("breadcrumbActive").textContent = TAB_LABELS[tabName] || "Overview";
+  const label = TAB_LABELS[tabName] || "Overview";
+  document.getElementById("breadcrumbActive").textContent = label;
+  const bladeTitle = document.getElementById("bladeViewTitle");
+  if (bladeTitle) bladeTitle.textContent = label;
   window.scrollTo({ top: 0, behavior: "instant" });
   const mainEl = document.querySelector(".main");
   if (mainEl) mainEl.scrollTop = 0;
+  // Resize charts cleanly when switching tabs
+  setTimeout(() => Object.values(charts).forEach(ch => ch && ch.resize && ch.resize()), 30);
 }
 
 function jumpToMetric(metricId) {
@@ -379,58 +376,242 @@ function jumpToMetric(metricId) {
 function renderOverview(data) {
   const v1 = data.project.versions.v1;
   const v2 = data.project.versions.v2;
-  document.getElementById("versionBadge").textContent = `${v1} → ${v2}`;
+  document.getElementById("versionBadge").textContent = `${v1} to ${v2}`;
+  const wsEl = document.getElementById("workspaceSlug");
+  if (wsEl) wsEl.textContent = data.project.github_slug;
   document.getElementById("thV1").textContent = v1;
   document.getElementById("thV2").textContent = v2;
 
   const c1 = data.details.cloc.v1;
   const c2 = data.details.cloc.v2;
   const j2 = data.details.java.v2;
+  const tb = j2.type_breakdown || { class: 0, record: 0, interface: 0, enum: 0 };
   const git = data.details.git;
   const gh = data.details.github;
   const mv = data.details.maven;
-  const mv1 = data.details.maven_v1 || {};
   const co = data.details.cocomo;
   const dv2 = co.delta_v2 || {};
+  const fp = (j2.complexity.function_points || {});
 
-  const kpis = [
-    { label: `Production SLOC (${v2})`, val: fmt(c2.main_sloc), sub: `${v1}: ${fmt(c1.main_sloc)} · ${fmt(c2.app_only_main_sloc || c2.main_sloc)} app-only` },
-    { label: "Top-Level Java Types", val: fmt(j2.top_level_types || j2.total_type_declarations), sub: `${fmt(j2.total_type_declarations)} incl. nested (${j2.type_breakdown ? j2.type_breakdown.record : 0} records)` },
-    { label: "Test Line Coverage", val: mv.line_coverage_pct !== null ? `${mv.line_coverage_pct}%` : "N/A", sub: `Branch: ${mv.branch_coverage_pct}% · ${v1}: ${mv1.line_coverage_pct}% (headless)` },
-    { label: "Test Pass Rate", val: mv.test_pass_rate_pct !== null ? `${mv.test_pass_rate_pct}%` : "N/A", sub: `${mv.tests_passed}/${mv.tests_executed} passed (${mv.surefire_suites} suites)` },
-    { label: "IFPUG Function Points", val: fmt((j2.complexity.function_points || {}).afp), sub: `UFP ${(j2.complexity.function_points || {}).ufp} · TCF ${(j2.complexity.function_points || {}).tcf}` },
-    { label: "Full Rebuild (COCOMO I)", val: `$${fmt(co.estimated_full_rebuild_cost_usd)}`, sub: `${fmt(co.effort_estimate_pm)} PM · ${fmt(co.estimated_schedule_months)} mo` },
+  // Hero KPIs (Row 1 Wide Card)
+  const heroItems = [
+    {
+      icon: `<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#0078D4" stroke-width="1.6"><path d="M5 4L2 9l3 5M13 4l3 5-3 5M10.5 3l-3 12" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      val: fmt(c2.main_sloc),
+      label: `Production SLOC`,
+    },
+    {
+      icon: `<svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#00B7C3" stroke-width="1.6"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1"/><rect x="6.25" y="10" width="5.5" height="5.5" rx="1"/></svg>`,
+      val: fmt(j2.top_level_types || j2.total_type_declarations),
+      label: `Top-level Java types`,
+    },
+    {
+      icon: `<svg viewBox="0 0 18 18" width="18" height="18" fill="#107C10"><path d="M9 1.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zm3.3 5.8l-3.9 4a.65.65 0 0 1-.92 0L5.7 9.5a.65.65 0 1 1 .92-.92l1.32 1.32 3.44-3.52a.65.65 0 0 1 .92.92z"/></svg>`,
+      val: `${mv.tests_passed}/${mv.tests_executed}`,
+      label: `Tests passed (${mv.test_pass_rate_pct}%)`,
+    },
   ];
-  document.getElementById("kpiGrid").innerHTML = kpis
-    .map(k => `<div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`)
-    .join("");
+  document.getElementById("sentinelHeroKpis").innerHTML = heroItems.map(k => `
+    <div class="hero-kpi">
+      <div class="hero-kpi-top">${k.icon}<span>${k.val}</span></div>
+      <div class="hero-kpi-label">${k.label}</div>
+    </div>
+  `).join("");
 
+  // Counts for Benchmark Status
+  const counts = { good: 0, warn: 0, risk: 0, info: 0, na: 0 };
+  data.metrics.forEach(m => { counts[m.status] = (counts[m.status] || 0) + 1; });
+
+  // Segmented bar 1: Benchmark Status
+  renderSegBar("statusSegBar", "statusSegLegend", [
+    { label: "At Risk", value: counts.risk, color: "#C42B1C" },
+    { label: "Warning", value: counts.warn, color: "#F7941D" },
+    { label: "Good", value: counts.good, color: "#7FBA00" },
+    { label: "Informational", value: counts.info, color: "#0078D4" },
+    { label: "N/A", value: counts.na, color: "#C8C6C4" },
+  ]);
+
+  // Segmented bar 2: Type Breakdown
+  renderSegBar("typesSegBar", "typesSegLegend", [
+    { label: "Classes", value: tb.class, color: "#0078D4" },
+    { label: "Records", value: tb.record, color: "#00B7C3" },
+    { label: "Interfaces", value: tb.interface, color: "#004E8C" },
+    { label: "Enums", value: tb.enum, color: "#C8C6C4" },
+  ]);
+
+  // Turnaround / Quality Mini KPIs
+  document.getElementById("turnaroundRow").innerHTML = `
+    <div>
+      <div class="turn-label">Median MTTR (bugs)</div>
+      <div class="turn-val-line">
+        <span class="turn-val">${fmt(gh.quality.mttr_median_days)}d</span>
+        <span class="trend-pill trend-good">Fast fix</span>
+      </div>
+    </div>
+    <div>
+      <div class="turn-label">Code duplication</div>
+      <div class="turn-val-line">
+        <span class="turn-val">${fmt(j2.duplication.duplication_pct)}%</span>
+        <span class="trend-pill ${j2.duplication.duplication_pct <= 3 ? "trend-good" : "trend-warn"}">${j2.duplication.duplication_pct <= 3 ? "Within gate" : "Above 3%"}</span>
+      </div>
+    </div>
+  `;
+
+  // Row 1 Right Card: Cost & Effort
+  document.getElementById("costHeroKpis").innerHTML = `
+    <div>
+      <div class="side-kpi-label">Full rebuild cost</div>
+      <div class="side-kpi-num">$${fmt(co.estimated_full_rebuild_cost_usd)}</div>
+      <div class="side-kpi-sub">${fmt(co.effort_estimate_pm)} PM (${fmt(co.estimated_schedule_months)} mo)</div>
+    </div>
+    <div>
+      <div class="side-kpi-label">Function Points</div>
+      <div class="side-kpi-num">${fmt(fp.afp)}</div>
+      <div class="side-kpi-sub">UFP ${fp.ufp} | TCF ${fp.tcf}</div>
+    </div>
+    <div>
+      <div class="side-kpi-label">Delta effort (v6.0.0)</div>
+      <div class="side-kpi-num">${fmt(dv2.effort_pm)} PM</div>
+      <div class="side-kpi-sub">${fmt(dv2.added_loc)} net LOC added</div>
+    </div>
+    <div>
+      <div class="side-kpi-label">Planned value (EV)</div>
+      <div class="side-kpi-num">$${fmt(dv2.planned_cost_ev_usd)}</div>
+      <div class="side-kpi-sub">@ $${fmt(co.monthly_rate_usd)}/PM rate</div>
+    </div>
+  `;
+
+  const acTitleEl = document.getElementById("acSegTitle");
+  if (acTitleEl) acTitleEl.textContent = `AC sensitivity scenarios (USD)`;
+  renderSegBar("acSegBar", "acSegLegend", [
+    { label: "Commit-day", value: dv2.actual_cost_est_ac_usd || 0, display: `$${fmt(dv2.actual_cost_est_ac_usd)}`, color: "#00B7C3" },
+    { label: "50% FTE", value: dv2.half_fte_cost_usd || 0, display: `$${fmt(dv2.half_fte_cost_usd)}`, color: "#0078D4" },
+    { label: "100% ceiling", value: dv2.fte_ceiling_cost_usd || 0, display: `$${fmt(dv2.fte_ceiling_cost_usd)}`, color: "#002050" },
+  ]);
+
+  document.getElementById("costCallout").innerHTML = `
+    <span style="flex-shrink:0;margin-top:1px;" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="#0078D4">
+        <path d="M10 2a6 6 0 0 0-3.5 10.87c.4.3.67.74.75 1.24l.14.89h5.22l.14-.89c.08-.5.35-.94.75-1.24A6 6 0 0 0 10 2zm-2 14.5a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5V16H8v.5z"/>
+      </svg>
+    </span>
+    <div>
+      <div class="insight-callout-title">Midpoint CPI is ${fmt(dv2.half_fte_cpi)} (+$${fmt(dv2.half_fte_cv_usd)})</div>
+      <div class="insight-callout-body">At 50% sustained allocation, actual cost ($${fmt(dv2.half_fte_cost_usd)}) closely tracks earned value ($${fmt(dv2.planned_cost_ev_usd)}).</div>
+    </div>
+  `;
+
+  // Row 2 Wide Card: Coverage Bar Chart + Connector KPIs + Band Bar
+  const pms = mv.per_module || [];
+  const covMods = pms
+    .filter(m => m.line_coverage_pct != null)
+    .slice()
+    .sort((a, b) => b.line_coverage_pct - a.line_coverage_pct)
+    .slice(0, 10);
+
+  destroyChart("overviewCovChart");
+  charts.overviewCovChart = new Chart(document.getElementById("overviewCovChart"), {
+    type: "bar",
+    data: {
+      labels: covMods.map(m => m.module
+        .replace(/^pdfsam-tools\//, "")
+        .replace(/^pdfsam-/, "")
+        .replace("ui-components", "ui-comp")
+        .replace("persistence", "persist.")
+        .replace("split-by-bookmarks", "bookmarks")),
+      datasets: [
+        { label: "Line %", data: covMods.map(m => m.line_coverage_pct), backgroundColor: "#0078D4", borderRadius: 2, barPercentage: 0.72, categoryPercentage: 0.62 },
+        { label: "Branch %", data: covMods.map(m => m.branch_coverage_pct ?? 0), backgroundColor: "#002050", borderRadius: 2, barPercentage: 0.72, categoryPercentage: 0.62 },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#605E5C", font: { size: 10.5 }, maxRotation: 30, minRotation: 0 } },
+        y: { beginAtZero: true, max: 100, grid: { color: "#EDEBE9" }, ticks: { color: "#605E5C", callback: v => `${v}%` } },
+      },
+      plugins: { legend: { position: "bottom", align: "start", labels: { boxWidth: 8, boxHeight: 10, padding: 14, color: "#605E5C", font: { size: 11 } } } },
+    },
+  });
+
+  document.getElementById("covConnectorKpis").innerHTML = `
+    <div>
+      <div class="conn-kpi-label">Line coverage</div>
+      <div class="conn-kpi-val">
+        <svg viewBox="0 0 18 18" width="17" height="17" fill="#0078D4" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="10" y="2" width="6" height="6" rx="1"/><rect x="2" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1" fill-opacity="0.35"/></svg>
+        <span>${mv.line_coverage_pct}%</span>
+      </div>
+    </div>
+    <div>
+      <div class="conn-kpi-label">Branch coverage</div>
+      <div class="conn-kpi-val">
+        <svg viewBox="0 0 18 18" width="17" height="17" fill="#002050" aria-hidden="true"><path d="M5 3v7a2 2 0 0 0 2 2h6M11 10l2 2-2 2M5 3l-2 2m2-2l2 2" fill="none" stroke="#002050" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>${mv.branch_coverage_pct}%</span>
+      </div>
+    </div>
+  `;
+
+  const b80 = pms.filter(m => m.line_coverage_pct >= 80).length;
+  const b60 = pms.filter(m => m.line_coverage_pct >= 60 && m.line_coverage_pct < 80).length;
+  const b40 = pms.filter(m => m.line_coverage_pct >= 40 && m.line_coverage_pct < 60).length;
+  const bLow = pms.filter(m => m.line_coverage_pct < 40).length;
+  renderSegBar("covBandBar", "covBandLegend", [
+    { label: ">= 80%", value: b80, color: "#7FBA00" },
+    { label: "60-79%", value: b60, color: "#0078D4" },
+    { label: "40-59%", value: b40, color: "#F7941D" },
+    { label: "< 40%", value: bLow, color: "#C42B1C" },
+  ]);
+
+  // Row 2 Right Card: Sentinel Analytics Donut
+  document.getElementById("donutTotal").textContent = String(data.metrics.length);
+  destroyChart("healthChart");
+  charts.healthChart = new Chart(document.getElementById("healthChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["At Risk", "Warning", "Good", "Informational", "Not Available"],
+      datasets: [{
+        data: [counts.risk, counts.warn, counts.good, counts.info, counts.na],
+        backgroundColor: ["#C42B1C", "#F7941D", "#7FBA00", "#0078D4", "#C8C6C4"],
+        borderWidth: 2,
+        borderColor: "#FFFFFF",
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      cutout: "74%",
+      plugins: { legend: { display: false } },
+    },
+  });
+  document.getElementById("healthLegend").innerHTML = [
+    ["risk", "At Risk", "#C42B1C"],
+    ["warn", "Warning", "#F7941D"],
+    ["good", "Good", "#7FBA00"],
+    ["info", "Informational", "#0078D4"],
+    ["na", "Not Available", "#C8C6C4"],
+  ].map(([k, lbl, col]) => `
+    <div class="v-leg-item">
+      <span class="v-leg-bar" style="background:${col};"></span>
+      <div>
+        <div class="v-leg-num">${counts[k]}</div>
+        <div class="v-leg-lbl">${lbl}</div>
+      </div>
+    </div>
+  `).join("");
+
+  // Project Details & Highlights
   const details = [
     ["Repository", data.project.github_slug],
     ["Baseline Release", `${v1} (${data.project.versions.v1_date || "N/A"})`],
     ["Target Release", `${v2} (${data.project.versions.v2_date || "N/A"})`],
     ["History Span", `${(git.history_span_months / 12).toFixed(1)} years (${git.v2_commit_count.toLocaleString()} commits)`],
-    ["Closed Bug Reports (≤ v6.0.0)", `${gh.issues.closed_bugs} closed (median MTTR: ${fmt(gh.quality.mttr_median_days)}d)`],
-    ["MI / Duplication", `${fmt(j2.complexity.maintainability_index_avg)} / 100 · ${fmt(j2.duplication.duplication_pct)}% dup`],
+    ["Closed Bug Reports (<= v6.0.0)", `${gh.issues.closed_bugs} closed (median MTTR: ${fmt(gh.quality.mttr_median_days)}d)`],
+    ["MI / App-Only SLOC", `${fmt(j2.complexity.maintainability_index_avg)} / 100 | ${fmt(c2.app_only_main_sloc || c2.main_sloc)} LOC`],
   ];
   document.getElementById("essentialsGrid").innerHTML = details
     .map(([k, v]) => `<div class="detail-item"><dt>${k}</dt><dd>${v}</dd></div>`)
     .join("");
-
-  const counts = { good: 0, warn: 0, risk: 0, info: 0, na: 0 };
-  data.metrics.forEach(m => { counts[m.status] = (counts[m.status] || 0) + 1; });
-  destroyChart("healthChart");
-  charts.healthChart = new Chart(document.getElementById("healthChart"), {
-    type: "doughnut",
-    data: {
-      labels: ["Good", "Warning", "At Risk", "Informational", "Not Available"],
-      datasets: [{ data: [counts.good, counts.warn, counts.risk, counts.info, counts.na], backgroundColor: ["#1B5E36", "#C68400", "#99221F", "#1F6FEB", "#8C8A84"], borderWidth: 2, borderColor: "#FFFFFF" }],
-    },
-    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { display: false } } },
-  });
-  document.getElementById("healthLegend").innerHTML = [
-    ["good", "Good"], ["warn", "Warning"], ["risk", "At Risk"], ["info", "Informational"], ["na", "Not Available"],
-  ].map(([k, lbl]) => `<span class="badge badge-${k}">${lbl}: ${counts[k]}</span>`).join("");
 
   const highlights = [
     `<strong>Code changes:</strong> ${git.delta.commits} commits, ${git.delta.files_changed} files touched, ${fmt(dv2.added_loc)} net Java lines added.`,
@@ -440,6 +621,7 @@ function renderOverview(data) {
   ];
   document.getElementById("highlightsBox").innerHTML = `<ul>${highlights.map(h => `<li>${h}</li>`).join("")}</ul>`;
 
+  // COCOMO Table
   const mc = co.mode_comparison || {};
   const modelRows = [
     ["Organic Mode (Selected: small team, < 50 KSLOC)", mc.organic],
@@ -484,6 +666,7 @@ function renderOverview(data) {
     </tr>
   `).join("");
 
+  // Halstead Table
   const h1 = (data.details.java.v1.complexity || {}).halstead || {};
   const h2 = (j2.complexity || {}).halstead || {};
   document.getElementById("thHalV1").textContent = v1;
@@ -514,10 +697,12 @@ function renderOverview(data) {
     </tr>
   `).join("");
 
-  const pms = mv.per_module || [];
+  // Module Test Table with Sentinel inline coverage micro-bars
   document.querySelector("#moduleTestTable tbody").innerHTML = pms.map(m => {
     const failCnt = (m.tests_failures || 0) + (m.tests_errors || 0);
     const cls = failCnt > 0 ? "badge-risk" : "badge-good";
+    const lcov = m.line_coverage_pct;
+    const barColor = lcov >= 80 ? "#7FBA00" : (lcov >= 60 ? "#0078D4" : (lcov >= 40 ? "#F7941D" : "#C42B1C"));
     return `
       <tr>
         <td><strong>${m.module}</strong></td>
@@ -526,33 +711,32 @@ function renderOverview(data) {
         <td class="num">${m.tests_skipped}</td>
         <td class="num">${m.tests_failures} / ${m.tests_errors}</td>
         <td class="num"><span class="badge ${cls}">${m.pass_rate_pct != null ? m.pass_rate_pct.toFixed(1) + "%" : "N/A"}</span></td>
-        <td class="num">${m.line_coverage_pct != null ? `${m.line_coverage_pct.toFixed(2)}% (${m.jacoco_line_covered}/${m.jacoco_line_total})` : "N/A"}</td>
+        <td>${lcov != null ? `<div class="cov-cell"><div class="cov-track"><div class="cov-fill" style="width:${Math.min(100, lcov)}%;background:${barColor};"></div></div><span class="cov-text">${lcov.toFixed(2)}% (${m.jacoco_line_covered}/${m.jacoco_line_total})</span></div>` : "N/A"}</td>
         <td class="num">${m.branch_coverage_pct != null ? `${m.branch_coverage_pct.toFixed(2)}%` : "n/a"}</td>
       </tr>`;
   }).join("");
 
+  // CK OO Metrics Bar Chart (Sentinel Cyan + Deep Navy)
   const ck1 = data.details.java.v1.ck_metrics;
   const ck2 = j2.ck_metrics;
   destroyChart("overviewCkChart");
   charts.overviewCkChart = new Chart(document.getElementById("overviewCkChart"), {
     type: "bar",
-    plugins: [barValuePlugin],
     data: {
-      labels: ["WMC (avg)", "DIT (max)", "NOC (avg)", "CBO (avg int.)", "RFC (avg)", "LCOM* (×10)"],
+      labels: ["WMC", "DIT max", "NOC", "CBO", "RFC", "LCOM* x10"],
       datasets: [
-        { label: v1, data: [ck1.wmc_avg, ck1.dit_max, ck1.noc_avg, ck1.cbo_avg, ck1.rfc_avg, +(ck1.lcom_avg * 10).toFixed(2)], backgroundColor: "#CFCFC9", borderRadius: 3 },
-        { label: v2, data: [ck2.wmc_avg, ck2.dit_max, ck2.noc_avg, ck2.cbo_avg, ck2.rfc_avg, +(ck2.lcom_avg * 10).toFixed(2)], backgroundColor: "#1F6FEB", borderRadius: 3 },
+        { label: v1, data: [ck1.wmc_avg, ck1.dit_max, ck1.noc_avg, ck1.cbo_avg, ck1.rfc_avg, +(ck1.lcom_avg * 10).toFixed(2)], backgroundColor: "#00B7C3", borderRadius: 2, barPercentage: 0.7, categoryPercentage: 0.56 },
+        { label: v2, data: [ck2.wmc_avg, ck2.dit_max, ck2.noc_avg, ck2.cbo_avg, ck2.rfc_avg, +(ck2.lcom_avg * 10).toFixed(2)], backgroundColor: "#004E8C", borderRadius: 2, barPercentage: 0.7, categoryPercentage: 0.56 },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      layout: { padding: { top: 20 } },
       scales: {
-        x: { grid: { display: false }, ticks: { color: "#52504A" } },
-        y: { beginAtZero: true, grid: { color: "#E9E9E7" }, ticks: { color: "#52504A" } },
+        x: { grid: { display: false }, ticks: { color: "#605E5C", font: { size: 11 } } },
+        y: { beginAtZero: true, grid: { color: "#EDEBE9" }, ticks: { color: "#605E5C" } },
       },
-      plugins: { legend: { labels: { color: "#2F2E2B" } } },
+      plugins: { legend: { position: "bottom", align: "start", labels: { boxWidth: 8, boxHeight: 10, padding: 14, color: "#605E5C", font: { size: 11 } } } },
     },
   });
 
@@ -685,7 +869,7 @@ function renderChurnChart(data) {
     type: "bar",
     data: {
       labels: churn.map(m => m.module),
-      datasets: [{ label: "Lines Changed", data: churn.map(m => m.churn), backgroundColor: churn.map(m => m.module === "pdfsam-i18n" ? "#8C8A84" : "#1B5E36"), borderRadius: 3 }],
+      datasets: [{ label: "Lines Changed", data: churn.map(m => m.churn), backgroundColor: churn.map(m => m.module === "pdfsam-i18n" ? "#C8C6C4" : "#00B7C3"), borderRadius: 2 }],
     },
     options: {
       indexAxis: "y",
@@ -708,7 +892,7 @@ function renderHotspots(data) {
     type: "bar",
     data: {
       labels: mods.map(m => m.module),
-      datasets: [{ label: "Source Lines of Code", data: mods.map(m => m.sloc), backgroundColor: "#1F6FEB", borderRadius: 3 }],
+      datasets: [{ label: "Source Lines of Code", data: mods.map(m => m.sloc), backgroundColor: "#0078D4", borderRadius: 2 }],
     },
     options: {
       indexAxis: "y",
@@ -833,6 +1017,27 @@ async function loadMetrics() {
 
 document.querySelectorAll(".nav-item").forEach(btn => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+const bcHome = document.getElementById("bcHome");
+if (bcHome) bcHome.addEventListener("click", (e) => { e.preventDefault(); switchTab("overview"); });
+const linkAllMetrics = document.getElementById("linkAllMetrics");
+if (linkAllMetrics) linkAllMetrics.addEventListener("click", () => switchTab("metrics"));
+const linkGqm = document.getElementById("linkGqm");
+if (linkGqm) linkGqm.addEventListener("click", () => switchTab("gqm"));
+const linkModuleTable = document.getElementById("linkModuleTable");
+if (linkModuleTable) linkModuleTable.addEventListener("click", () => {
+  const sec = document.getElementById("moduleTableSection");
+  if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+const sidebarSearch = document.getElementById("sidebarSearch");
+if (sidebarSearch) sidebarSearch.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const q = e.currentTarget.value.trim();
+    document.getElementById("searchInput").value = q;
+    switchTab("metrics");
+    if (DATA) renderMetricsTable(DATA);
+  }
 });
 
 document.getElementById("sidebarToggle").addEventListener("click", (e) => {

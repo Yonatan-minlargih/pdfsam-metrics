@@ -3,342 +3,594 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDFsam Basic: Software Metrics</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <title>PDFsam Basic | Metrics Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <div class="shell">
-    <!-- Left Sidebar (Fixed, non-scrollable) -->
-    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
-      <div class="workspace-title">
-        <span class="workspace-name">PDFsam Basic</span>
-        <span id="versionBadge" class="version-pill">v5.4.5 → v6.0.0</span>
+  <div class="sentinel-shell">
+    <!-- Top Blade Header (Azure Sentinel Style) -->
+    <header class="blade-header">
+      <div class="breadcrumb-bar" aria-label="Breadcrumb">
+        <button id="sidebarToggle" class="icon-btn" type="button" aria-label="Toggle navigation" aria-expanded="true">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M2 3.5h12v1.2H2V3.5zm0 3.9h12v1.2H2V7.4zm0 3.9h12v1.2H2v-1.2z"/>
+          </svg>
+        </button>
+        <a href="#overview" class="bc-link" id="bcHome">Home</a>
+        <span class="bc-sep" aria-hidden="true">&gt;</span>
+        <span class="bc-link">PDFsam Basic</span>
+        <span class="bc-sep" aria-hidden="true">&gt;</span>
+        <span id="breadcrumbActive" class="bc-current" aria-current="page">Overview</span>
       </div>
 
-      <nav class="nav" role="tablist" aria-label="Dashboard views">
-        <button class="nav-item active" data-tab="overview" role="tab" aria-selected="true" aria-controls="tab-overview">Overview</button>
-        <button class="nav-item" data-tab="metrics" role="tab" aria-selected="false" aria-controls="tab-metrics">All 27 Metrics</button>
-        <button class="nav-item" data-tab="gqm" role="tab" aria-selected="false" aria-controls="tab-gqm">Goal–Question–Metric</button>
-        <button class="nav-item" data-tab="hotspots" role="tab" aria-selected="false" aria-controls="tab-hotspots">Charts &amp; Hotspots</button>
-        <button class="nav-item" data-tab="pipeline" role="tab" aria-selected="false" aria-controls="tab-pipeline">Pipeline &amp; Tools</button>
-      </nav>
-    </aside>
-
-    <!-- Main Document Area -->
-    <div class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="sidebarToggle" class="icon-btn" type="button" aria-label="Toggle sidebar" aria-expanded="true">
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path d="M2 3.5h12v1.2H2V3.5zm0 3.9h12v1.2H2V7.4zm0 3.9h12v1.2H2v-1.2z"/>
+      <div class="blade-title-row">
+        <div class="blade-title-left">
+          <div class="blade-logo" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+              <path d="M14 2.5L4.5 6.3v7.2c0 6.1 4.1 10.6 9.5 12 5.4-1.4 9.5-5.9 9.5-12V6.3L14 2.5z" fill="#0078D4"/>
+              <path d="M14 5.2l6.8 2.7v5.5c0 4.5-2.9 8-6.8 9.2V5.2z" fill="#50A8F0" fill-opacity="0.45"/>
+              <rect x="9.3" y="13.8" width="2.4" height="5" rx="0.6" fill="#FFFFFF"/>
+              <rect x="12.8" y="10.4" width="2.4" height="8.4" rx="0.6" fill="#FFFFFF"/>
+              <rect x="16.3" y="12.2" width="2.4" height="6.6" rx="0.6" fill="#FFFFFF"/>
             </svg>
-          </button>
-          <nav class="breadcrumb" aria-label="Breadcrumb">
-            <span>PDFsam Basic</span>
-            <span aria-hidden="true">/</span>
-            <span id="breadcrumbActive" aria-current="page">Overview</span>
-          </nav>
+          </div>
+          <div>
+            <h1 class="blade-title">PDFsam Basic | <span id="bladeViewTitle">Overview</span></h1>
+            <div class="blade-subtitle">
+              Workspace: <span id="workspaceSlug">torakiki/pdfsam</span>
+              <span class="meta-dot" aria-hidden="true">|</span>
+              Release window: <span id="versionBadge">v5.4.5 to v6.0.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Body: Sidebar + Content Canvas -->
+    <div class="sentinel-body">
+      <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-search">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5"/>
+            <path d="M10.5 10.5L13.5 13.5" stroke-linecap="round"/>
+          </svg>
+          <input id="sidebarSearch" type="search" placeholder="Search metrics..." aria-label="Quick search metrics" />
         </div>
 
-        <div class="topbar-actions">
-          <button id="runBtn" class="btn btn-primary" type="button">Run Analysis</button>
-          <a href="/api/export/csv" class="btn">Export CSV</a>
-          <button id="exportJsonBtn" class="btn" type="button">Export JSON</button>
-          <button id="refreshBtn" class="btn" type="button">Refresh</button>
-        </div>
-      </header>
+        <nav class="nav" role="tablist" aria-label="Dashboard views">
+          <div class="nav-group-label">General</div>
+          <button class="nav-item active" data-tab="overview" role="tab" aria-selected="true" aria-controls="tab-overview">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M8 1.5l6.5 3.1v4.1c0 3.2-2.7 5.5-6.5 6.3-3.8-.8-6.5-3.1-6.5-6.3V4.6L8 1.5z" fill-opacity="0.18"/>
+              <path d="M8 1.5l6.5 3.1v4.1c0 3.2-2.7 5.5-6.5 6.3-3.8-.8-6.5-3.1-6.5-6.3V4.6L8 1.5zm0 1.3L2.7 5.3v3.4c0 2.5 2.1 4.4 5.3 5.1 3.2-.7 5.3-2.6 5.3-5.1V5.3L8 2.8z"/>
+            </svg>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" data-tab="metrics" role="tab" aria-selected="false" aria-controls="tab-metrics">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <rect x="2.2" y="2.5" width="11.6" height="11" rx="1.2"/>
+              <path d="M2.2 6h11.6M5.8 6v7.5"/>
+            </svg>
+            <span>All 27 Metrics</span>
+          </button>
+
+          <div class="nav-group-label">Analytics</div>
+          <button class="nav-item" data-tab="gqm" role="tab" aria-selected="false" aria-controls="tab-gqm">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5"/>
+              <circle cx="8" cy="8" r="2.6"/>
+              <circle cx="8" cy="8" r="0.6" fill="currentColor"/>
+            </svg>
+            <span>GQM Framework</span>
+          </button>
+          <button class="nav-item" data-tab="hotspots" role="tab" aria-selected="false" aria-controls="tab-hotspots">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <path d="M2.5 13h11M4.5 13V8.5M8 13V4M11.5 13V6.5" stroke-linecap="round"/>
+            </svg>
+            <span>Charts &amp; Hotspots</span>
+          </button>
+
+          <div class="nav-group-label">Validation</div>
+          <button class="nav-item" data-tab="pipeline" role="tab" aria-selected="false" aria-controls="tab-pipeline">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <rect x="2" y="3" width="4" height="3.2" rx="0.6"/>
+              <rect x="10" y="3" width="4" height="3.2" rx="0.6"/>
+              <rect x="6" y="9.8" width="4" height="3.2" rx="0.6"/>
+              <path d="M6 4.6h4M4 6.2v1.8h8V6.2M8 8v1.8"/>
+            </svg>
+            <span>Pipeline &amp; Tools</span>
+          </button>
+        </nav>
+      </aside>
 
       <main class="content">
-        <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
-
-        <div id="emptyState" class="panel empty-state hidden">
-          <h2>No metrics data found</h2>
-          <p>Run <strong>Run Analysis</strong> above or execute:</p>
-          <pre>python collector/aggregate.py --repo &lt;path-to-pdfsam&gt; --v1 v5.4.5 --v2 v6.0.0</pre>
+        <!-- Sentinel Command Bar -->
+        <div class="command-bar" role="toolbar" aria-label="Dashboard actions">
+          <button id="refreshBtn" class="cmd-btn" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M13 8a5 5 0 1 1-1.3-3.4M13 2.5v2.6h-2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+          <span class="cmd-divider" aria-hidden="true"></span>
+          <button id="runBtn" class="cmd-btn cmd-primary" type="button">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+              <path d="M4.2 3.1l8.2 4.9-8.2 4.9V3.1z"/>
+            </svg>
+            <span>Run Analysis</span>
+          </button>
+          <a href="/api/export/csv" class="cmd-btn">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M8 2.5v8M5 7.5l3 3 3-3M2.8 12.8h10.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Export CSV</span>
+          </a>
+          <button id="exportJsonBtn" class="cmd-btn" type="button">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M5.5 3.5h-1a1 1 0 0 0-1 1v2.2c0 .5-.4 1-.9 1.3.5.3.9.8.9 1.3v2.2a1 1 0 0 0 1 1h1M10.5 3.5h1a1 1 0 0 1 1 1v2.2c0 .5.4 1 .9 1.3-.5.3-.9.8-.9 1.3v2.2a1 1 0 0 1-1 1h-1" stroke-linecap="round"/>
+            </svg>
+            <span>Export JSON</span>
+          </button>
         </div>
 
-        <!-- Overview -->
-        <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-labelledby="overviewHeading">
-          <h1 id="overviewHeading" class="page-title">Overview</h1>
+        <div class="canvas-pad">
+          <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
 
-          <div id="kpiGrid" class="kpi-grid"></div>
-
-          <div class="panel">
-            <h2>Summary</h2>
-            <dl id="essentialsGrid" class="details-grid"></dl>
+          <div id="emptyState" class="s-card empty-state hidden">
+            <h2>No metrics data found</h2>
+            <p>Run <strong>Run Analysis</strong> above or execute:</p>
+            <pre>python collector/aggregate.py --repo &lt;path-to-pdfsam&gt; --v1 v5.4.5 --v2 v6.0.0</pre>
           </div>
 
-          <div class="two-col">
-            <div class="panel">
-              <h2>Benchmark Status</h2>
-              <div class="chart-wrap short"><canvas id="healthChart" aria-label="Benchmark status distribution chart"></canvas></div>
-              <div id="healthLegend" class="legend-row"></div>
-            </div>
-            <div class="panel">
-              <h2>Release Changes</h2>
-              <div id="highlightsBox" class="highlights"></div>
-            </div>
-          </div>
+          <!-- TAB 1: OVERVIEW (Azure Sentinel Bento Grid) -->
+          <section id="tab-overview" class="tab-panel active" role="tabpanel">
+            <!-- Row 1: 2/3 Code Quality & Size + 1/3 Cost & Effort -->
+            <div class="bento-row">
+              <div class="s-card bento-wide">
+                <div class="s-card-head">
+                  <span class="s-icon s-icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor">
+                      <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5v-11zm3 2.5v6h2V7H6zm3 2v4h2V9H9zm3-1v5h2V8h-2z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2 id="ovCodeHeading">Code Quality &amp; Size</h2>
+                    <p class="s-card-sub">v5.4.5 to v6.0.0 snapshot</p>
+                  </div>
+                </div>
 
-          <div class="panel">
-            <h2>Object-Oriented Metrics (Chidamber &amp; Kemerer)</h2>
-            <div class="chart-wrap"><canvas id="overviewCkChart" aria-label="Object-oriented metrics comparison chart"></canvas></div>
-          </div>
+                <div class="s-split">
+                  <!-- Left Column: Hero KPIs + CK Chart -->
+                  <div class="s-col-main">
+                    <div id="sentinelHeroKpis" class="hero-kpi-row"></div>
+                    <div class="chart-label-row">
+                      <span class="chart-title">Object-oriented design metrics (CK suite)</span>
+                    </div>
+                    <div class="chart-wrap sentinel-bar"><canvas id="overviewCkChart" aria-label="Object-oriented metrics comparison chart"></canvas></div>
+                    <button type="button" class="s-link" id="linkAllMetrics">View all 27 metrics &gt;</button>
+                  </div>
 
-          <div class="panel">
-            <h2>Cost &amp; Effort Estimate (COCOMO I, Organic Mode)</h2>
-            <p class="panel-sub">Estimated time and cost to rebuild the codebase or deliver the v6.0.0 update.</p>
-            <div class="table-wrap">
-              <table id="cocomoModelTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Basic COCOMO I Mode</th>
-                    <th scope="col" class="num">Effort (PM)</th>
-                    <th scope="col" class="num">Schedule (mo)</th>
-                    <th scope="col" class="num">Avg. Staff</th>
-                    <th scope="col" class="num">Full Rebuild Cost</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-            <dl id="cocomoDeltaGrid" class="details-grid" style="margin-top: 14px;"></dl>
-            <h3 style="margin-top: 16px; font-size: 12.5px; color: var(--text-secondary); font-weight: 600;">Actual Cost (AC) &amp; Cost Variance Sensitivity (v5.4.5 → v6.0.0)</h3>
-            <div class="table-wrap" style="margin-top: 6px;">
-              <table id="acSensitivityTable">
-                <thead>
-                  <tr>
-                    <th scope="col">AC Scenario</th>
-                    <th scope="col" class="num">Effort (PM)</th>
-                    <th scope="col" class="num">EV (USD)</th>
-                    <th scope="col" class="num">AC (USD)</th>
-                    <th scope="col" class="num">CV (EV − AC)</th>
-                    <th scope="col" class="num">CPI</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
+                  <!-- Right Column: Segmented Bars + Key Rates -->
+                  <div class="s-col-side">
+                    <div class="seg-block">
+                      <div class="seg-title">Metrics by benchmark status</div>
+                      <div id="statusSegBar" class="seg-bar"></div>
+                      <div id="statusSegLegend" class="seg-legend"></div>
+                    </div>
 
-          <div class="panel">
-            <h2>Whole-Program Halstead Software Science</h2>
-            <p class="panel-sub">Lexical size and complexity across all production Java code.</p>
-            <div class="table-wrap">
-              <table id="halsteadTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Measure</th>
-                    <th scope="col">Symbol / Formula</th>
-                    <th scope="col" class="num" id="thHalV1">v5.4.5</th>
-                    <th scope="col" class="num" id="thHalV2">v6.0.0</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
+                    <div class="seg-block">
+                      <div class="seg-title">Java types by declaration kind</div>
+                      <div id="typesSegBar" class="seg-bar"></div>
+                      <div id="typesSegLegend" class="seg-legend"></div>
+                    </div>
 
-          <div class="panel">
-            <h2>Automated Tests &amp; Coverage by Module (v6.0.0)</h2>
-            <p class="panel-sub">Native Windows run matching CI: 226 suites, 918/918 executed tests passed (100%, 13 skipped).</p>
-            <div class="table-wrap">
-              <table id="moduleTestTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Module</th>
-                    <th scope="col" class="num">Suites</th>
-                    <th scope="col" class="num">Pass / Exec</th>
-                    <th scope="col" class="num">Skip</th>
-                    <th scope="col" class="num">Fail / Err</th>
-                    <th scope="col" class="num">Pass Rate</th>
-                    <th scope="col" class="num">Line Coverage</th>
-                    <th scope="col" class="num">Branch Cov.</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+                    <div class="mini-divider"></div>
 
-        <!-- All 27 Metrics -->
-        <section id="tab-metrics" class="tab-panel" role="tabpanel" aria-labelledby="metricsHeading">
-          <h1 id="metricsHeading" class="page-title">All 27 Metrics</h1>
-
-          <div class="panel">
-            <div class="filter-bar">
-              <label class="sr-only" for="searchInput">Search metrics</label>
-              <input id="searchInput" type="search" placeholder="Search metric, ID, tool, or note..." />
-
-              <label class="sr-only" for="categoryFilter">Filter by category</label>
-              <select id="categoryFilter">
-                <option value="all">All categories</option>
-              </select>
-
-              <label class="sr-only" for="statusFilter">Filter by status</label>
-              <select id="statusFilter">
-                <option value="all">All statuses</option>
-                <option value="good">Good</option>
-                <option value="warn">Warning</option>
-                <option value="risk">At Risk</option>
-                <option value="info">Informational</option>
-                <option value="na">Not Available</option>
-              </select>
-
-              <span id="metricsCountLabel" class="count-label"></span>
-            </div>
-
-            <div class="table-wrap sticky-scroll">
-              <table id="metricsTable">
-                <thead>
-                  <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Metric</th>
-                    <th scope="col">GQM</th>
-                    <th scope="col" class="num" id="thV1">v5.4.5</th>
-                    <th scope="col" class="num" id="thV2">v6.0.0</th>
-                    <th scope="col" class="num">Change</th>
-                    <th scope="col">Benchmark</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Notes</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Goal-Question-Metric -->
-        <section id="tab-gqm" class="tab-panel" role="tabpanel" aria-labelledby="gqmHeading">
-          <h1 id="gqmHeading" class="page-title">Goal–Question–Metric (GQM)</h1>
-          <div id="gqmContainer" class="stack"></div>
-        </section>
-
-        <!-- Charts & Hotspots -->
-        <section id="tab-hotspots" class="tab-panel" role="tabpanel" aria-labelledby="hotspotsHeading">
-          <h1 id="hotspotsHeading" class="page-title">Charts &amp; Hotspots</h1>
-
-          <div class="two-col">
-            <div class="panel">
-              <h2>Largest Modules (Production SLOC)</h2>
-              <div class="chart-wrap"><canvas id="moduleSlocChart" aria-label="Largest modules by source lines of code"></canvas></div>
-            </div>
-            <div class="panel">
-              <div class="panel-head">
-                <h2>Most Changed Modules</h2>
-                <label class="toggle-pill"><input id="includeI18nToggle" type="checkbox" /> Include i18n (.po)</label>
+                    <div id="turnaroundRow" class="turnaround-row"></div>
+                    <button type="button" class="s-link" id="linkGqm">Explore GQM matrix &gt;</button>
+                  </div>
+                </div>
               </div>
-              <div class="chart-wrap"><canvas id="moduleChurnChart" aria-label="Most changed modules between releases"></canvas></div>
+
+              <!-- Right Card: Cost & Effort -->
+              <div class="s-card bento-side">
+                <div class="s-card-head">
+                  <span class="s-icon s-icon-cyan" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor">
+                      <path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm.75 4.25v.62c1.1.18 1.9.88 2.02 1.93h-1.3c-.12-.45-.48-.75-1.1-.75-.64 0-1.08.3-1.08.76 0 .44.32.66 1.28.86 1.38.28 2.28.79 2.28 2.06 0 1.07-.75 1.82-1.98 2.02v.65H9.2v-.63c-1.22-.18-2.08-.92-2.2-2.04h1.33c.13.52.58.85 1.3.85.72 0 1.17-.29 1.17-.77 0-.48-.36-.7-1.35-.9-1.36-.28-2.21-.8-2.21-2.04 0-1.03.72-1.76 1.95-1.96v-.66h1.56z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2>Cost &amp; Effort</h2>
+                    <p class="s-card-sub">COCOMO I, Organic Mode</p>
+                  </div>
+                </div>
+
+                <div id="costHeroKpis" class="side-kpi-grid"></div>
+
+                <div class="seg-block" style="margin-top: 16px;">
+                  <div class="seg-title" id="acSegTitle">AC cost sensitivity vs. EV</div>
+                  <div id="acSegBar" class="seg-bar"></div>
+                  <div id="acSegLegend" class="seg-legend"></div>
+                </div>
+
+                <div class="insight-callout" id="costCallout"></div>
+              </div>
             </div>
-          </div>
 
-          <div class="panel">
-            <h2>Most Complex Classes (Top 12)</h2>
-            <p class="panel-sub">Regular Java classes ranked by WMC (excludes enums and records).</p>
-            <div class="table-wrap">
-              <table id="hotspotComplexTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Class</th>
-                    <th scope="col">Module</th>
-                    <th scope="col" class="num">SLOC</th>
-                    <th scope="col" class="num">Meth.</th>
-                    <th scope="col" class="num">WMC</th>
-                    <th scope="col" class="num">Max CC</th>
-                    <th scope="col" class="num">CBO</th>
-                    <th scope="col" class="num">RFC</th>
-                    <th scope="col" class="num">LCOM*</th>
-                    <th scope="col" class="num">MI</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+            <!-- Row 2: 2/3 Test Coverage & Modules + 1/3 Metric Health Donut -->
+            <div class="bento-row">
+              <div class="s-card bento-wide">
+                <div class="s-card-head">
+                  <span class="s-icon s-icon-navy" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor">
+                      <path d="M4 3h5v5H4V3zm7 0h5v5h-5V3zM4 10h5v5H4v-5zm7 0h5v5h-5v-5z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2>Test Coverage &amp; Modules</h2>
+                    <p class="s-card-sub">Native Windows CI-parity run (v6.0.0)</p>
+                  </div>
+                </div>
+
+                <div class="s-split">
+                  <div class="s-col-main">
+                    <div class="chart-title">Line vs. branch coverage by module (top 10)</div>
+                    <div class="chart-wrap sentinel-bar"><canvas id="overviewCovChart" aria-label="Module line and branch coverage chart"></canvas></div>
+                    <button type="button" class="s-link" id="linkModuleTable">Jump to full module table &gt;</button>
+                  </div>
+
+                  <div class="s-col-side">
+                    <div class="seg-title" style="margin-bottom: 10px;">Overall coverage summary</div>
+                    <div id="covConnectorKpis" class="connector-kpi-row"></div>
+                    <div class="seg-block" style="margin-top: 16px;">
+                      <div class="seg-title">Modules by coverage band (17 total)</div>
+                      <div id="covBandBar" class="seg-bar"></div>
+                      <div id="covBandLegend" class="seg-legend"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Card: Metric Health Donut -->
+              <div class="s-card bento-side">
+                <div class="s-card-head">
+                  <span class="s-icon s-icon-green" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor">
+                      <path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5H10V2.5z" fill-opacity="0.3"/>
+                      <path d="M11.5 2.66A7.5 7.5 0 0 1 17.34 8.5H11.5V2.66z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <h2>Analytics Health</h2>
+                    <p class="s-card-sub">Current status (v6.0.0)</p>
+                  </div>
+                </div>
+
+                <div class="donut-layout">
+                  <div class="donut-wrap">
+                    <canvas id="healthChart" aria-label="Metric health distribution chart"></canvas>
+                    <div class="donut-center">
+                      <span class="donut-total" id="donutTotal">27</span>
+                      <span class="donut-label">Total metrics</span>
+                    </div>
+                  </div>
+                  <div id="healthLegend" class="v-legend"></div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="panel">
-            <h2>Most Coupled Classes (Top 12)</h2>
-            <p class="panel-sub">Classes that depend on the most other project types (internal CBO).</p>
-            <div class="table-wrap">
-              <table id="hotspotCoupledTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Class</th>
-                    <th scope="col">Module</th>
-                    <th scope="col" class="num">SLOC</th>
-                    <th scope="col" class="num">CBO</th>
-                    <th scope="col" class="num">RFC</th>
-                    <th scope="col" class="num">WMC</th>
-                    <th scope="col" class="num">DIT</th>
-                    <th scope="col" class="num">NOC</th>
-                    <th scope="col" class="num">MI</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+            <!-- Row 3: Release Summary & Key Highlights -->
+            <div class="bento-row-even">
+              <div class="s-card">
+                <div class="s-card-head"><h2>Project Details</h2></div>
+                <dl id="essentialsGrid" class="details-grid"></dl>
+              </div>
+              <div class="s-card">
+                <div class="s-card-head"><h2>Release Changes</h2></div>
+                <div id="highlightsBox" class="highlights"></div>
+              </div>
             </div>
-          </div>
-        </section>
-        <!-- Pipeline & Tools -->
-        <section id="tab-pipeline" class="tab-panel" role="tabpanel" aria-labelledby="pipelineHeading">
-          <h1 id="pipelineHeading" class="page-title">Pipeline &amp; Tools</h1>
 
-          <div class="panel">
-            <h2>How Data Is Collected</h2>
-            <p class="panel-sub">Automated six-step pipeline run by <code>collector/aggregate.py</code> for v5.4.5 and v6.0.0.</p>
-            <div class="flow-strip" id="pipelineFlow"></div>
-          </div>
-
-          <div class="panel">
-            <h2>Wrapped Tools &amp; Raw Outputs</h2>
-            <p class="panel-sub">Select any Inspect button to view the saved JSON output from that tool.</p>
-            <div class="table-wrap">
-              <table id="toolsTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Tool</th>
-                    <th scope="col">Metrics</th>
-                    <th scope="col">What It Does</th>
-                    <th scope="col">Raw Output</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+            <!-- Row 4: Cost & Effort Model Details -->
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Cost &amp; Effort Estimate (COCOMO I, Organic Mode)</h2>
+                  <p class="s-card-sub">Estimated time and cost to rebuild the codebase or deliver the v6.0.0 update.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="cocomoModelTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Basic COCOMO I Mode</th>
+                      <th scope="col" class="num">Effort (PM)</th>
+                      <th scope="col" class="num">Schedule (mo)</th>
+                      <th scope="col" class="num">Avg. Staff</th>
+                      <th scope="col" class="num">Full Rebuild Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <dl id="cocomoDeltaGrid" class="details-grid" style="margin-top: 16px;"></dl>
+              <h3 class="sub-heading">Actual Cost (AC) &amp; Cost Variance Sensitivity (v5.4.5 to v6.0.0)</h3>
+              <div class="table-wrap">
+                <table id="acSensitivityTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">AC Scenario</th>
+                      <th scope="col" class="num">Effort (PM)</th>
+                      <th scope="col" class="num">EV (USD)</th>
+                      <th scope="col" class="num">AC (USD)</th>
+                      <th scope="col" class="num">CV (EV - AC)</th>
+                      <th scope="col" class="num">CPI</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
-          </div>
 
-          <div class="panel">
-            <h2>Corrections Made During Review</h2>
-            <p class="panel-sub">Key fixes comparing the early draft run with the final verified results.</p>
-            <div class="table-wrap">
-              <table id="auditTable">
-                <thead>
-                  <tr>
-                    <th scope="col">Area</th>
-                    <th scope="col">Before</th>
-                    <th scope="col">After (Verified)</th>
-                    <th scope="col">What We Fixed</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
+            <!-- Row 5: Whole-Program Halstead -->
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Whole-Program Halstead Software Science</h2>
+                  <p class="s-card-sub">Lexical size and complexity across all production Java code.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="halsteadTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Measure</th>
+                      <th scope="col">Symbol / Formula</th>
+                      <th scope="col" class="num" id="thHalV1">v5.4.5</th>
+                      <th scope="col" class="num" id="thHalV2">v6.0.0</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
-          </div>
 
-          <div class="panel">
-            <h2>Data-Driven Recommendations</h2>
-            <div id="recsContainer" class="recs-grid"></div>
-          </div>
+            <!-- Row 6: Module Coverage Table -->
+            <div id="moduleTableSection" class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Automated Tests &amp; Coverage by Module (v6.0.0)</h2>
+                  <p class="s-card-sub">Native Windows run matching CI: 226 suites, 918/918 executed tests passed (100%, 13 skipped).</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="moduleTestTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Module</th>
+                      <th scope="col" class="num">Suites</th>
+                      <th scope="col" class="num">Pass / Exec</th>
+                      <th scope="col" class="num">Skip</th>
+                      <th scope="col" class="num">Fail / Err</th>
+                      <th scope="col" class="num">Pass Rate</th>
+                      <th scope="col">Line Coverage</th>
+                      <th scope="col" class="num">Branch Cov.</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
 
-          <div class="panel">
-            <h2>Acronym Glossary</h2>
-            <p class="panel-sub">Hover or focus any underlined acronym on the site to see its meaning.</p>
-            <div id="glossaryGrid" class="glossary-grid"></div>
-          </div>
-        </section>
+          <!-- TAB 2: ALL 27 METRICS -->
+          <section id="tab-metrics" class="tab-panel" role="tabpanel">
+            <div class="s-card">
+              <div class="filter-bar">
+                <label class="sr-only" for="searchInput">Search metrics</label>
+                <input id="searchInput" type="search" placeholder="Search metric, ID, tool, or interpretation..." />
+
+                <label class="sr-only" for="categoryFilter">Filter by category</label>
+                <select id="categoryFilter">
+                  <option value="all">All categories</option>
+                </select>
+
+                <label class="sr-only" for="statusFilter">Filter by status</label>
+                <select id="statusFilter">
+                  <option value="all">All statuses</option>
+                  <option value="good">Good</option>
+                  <option value="warn">Warning</option>
+                  <option value="risk">At Risk</option>
+                  <option value="info">Informational</option>
+                  <option value="na">Not Available</option>
+                </select>
+
+                <span id="metricsCountLabel" class="count-label"></span>
+              </div>
+
+              <div class="table-wrap sticky-scroll">
+                <table id="metricsTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Metric</th>
+                      <th scope="col">GQM</th>
+                      <th scope="col" class="num" id="thV1">v5.4.5</th>
+                      <th scope="col" class="num" id="thV2">v6.0.0</th>
+                      <th scope="col" class="num">Change</th>
+                      <th scope="col">Benchmark</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: GQM FRAMEWORK -->
+          <section id="tab-gqm" class="tab-panel" role="tabpanel">
+            <div id="gqmContainer" class="stack"></div>
+          </section>
+
+          <!-- TAB 4: CHARTS & HOTSPOTS -->
+          <section id="tab-hotspots" class="tab-panel" role="tabpanel">
+            <div class="bento-row-even">
+              <div class="s-card">
+                <div class="s-card-head">
+                  <div>
+                    <h2>Largest Modules (Production SLOC)</h2>
+                    <p class="s-card-sub">Top 10 modules by non-blank, non-comment Java code.</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="moduleSlocChart" aria-label="Largest modules by source lines of code"></canvas></div>
+              </div>
+              <div class="s-card">
+                <div class="s-card-head panel-head-inline">
+                  <div>
+                    <h2>Most Changed Modules</h2>
+                    <p class="s-card-sub">Total lines added and removed (v5.4.5 to v6.0.0).</p>
+                  </div>
+                  <label class="toggle-pill"><input id="includeI18nToggle" type="checkbox" /> Include i18n (.po)</label>
+                </div>
+                <div class="chart-wrap"><canvas id="moduleChurnChart" aria-label="Most changed modules between releases"></canvas></div>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Most Complex Classes (Top 12)</h2>
+                  <p class="s-card-sub">Regular Java classes ranked by WMC (excludes enums and records).</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="hotspotComplexTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Class</th>
+                      <th scope="col">Module</th>
+                      <th scope="col" class="num">SLOC</th>
+                      <th scope="col" class="num">Meth.</th>
+                      <th scope="col" class="num">WMC</th>
+                      <th scope="col" class="num">Max CC</th>
+                      <th scope="col" class="num">CBO</th>
+                      <th scope="col" class="num">RFC</th>
+                      <th scope="col" class="num">LCOM*</th>
+                      <th scope="col" class="num">MI</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Most Coupled Classes (Top 12)</h2>
+                  <p class="s-card-sub">Classes that depend on the most other project types (internal CBO).</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="hotspotCoupledTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Class</th>
+                      <th scope="col">Module</th>
+                      <th scope="col" class="num">SLOC</th>
+                      <th scope="col" class="num">CBO</th>
+                      <th scope="col" class="num">RFC</th>
+                      <th scope="col" class="num">WMC</th>
+                      <th scope="col" class="num">DIT</th>
+                      <th scope="col" class="num">NOC</th>
+                      <th scope="col" class="num">MI</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 5: PIPELINE & TOOLS -->
+          <section id="tab-pipeline" class="tab-panel" role="tabpanel">
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>How Data Is Collected</h2>
+                  <p class="s-card-sub">Automated six-step pipeline run by <code>collector/aggregate.py</code> for v5.4.5 and v6.0.0.</p>
+                </div>
+              </div>
+              <div class="flow-strip" id="pipelineFlow"></div>
+            </div>
+
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Wrapped Tools &amp; Raw Outputs</h2>
+                  <p class="s-card-sub">Select any Inspect button to view the saved JSON output from that tool.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="toolsTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Tool</th>
+                      <th scope="col">Metrics</th>
+                      <th scope="col">What It Does</th>
+                      <th scope="col">Raw Output</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Corrections Made During Review</h2>
+                  <p class="s-card-sub">Key fixes comparing the early draft run with the final verified results.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="auditTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Area</th>
+                      <th scope="col">Before</th>
+                      <th scope="col">After (Verified)</th>
+                      <th scope="col">What We Fixed</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="s-card">
+              <div class="s-card-head"><h2>Data-Driven Recommendations</h2></div>
+              <div id="recsContainer" class="recs-grid"></div>
+            </div>
+
+            <div class="s-card">
+              <div class="s-card-head">
+                <div>
+                  <h2>Acronym Glossary</h2>
+                  <p class="s-card-sub">Hover or focus any underlined acronym on the site to see its meaning.</p>
+                </div>
+              </div>
+              <div id="glossaryGrid" class="glossary-grid"></div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </div>
@@ -352,14 +604,14 @@
       <div class="modal-head">
         <div>
           <strong id="rawModalTitle">Raw Output</strong>
-          <div id="rawModalMeta" class="panel-sub" style="margin:2px 0 0 0;"></div>
+          <div id="rawModalMeta" class="s-card-sub" style="margin:2px 0 0 0;"></div>
         </div>
-        <button id="rawModalClose" class="btn" type="button">Close</button>
+        <button id="rawModalClose" class="cmd-btn" type="button">Close</button>
       </div>
       <pre id="rawModalBody" class="modal-pre"></pre>
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
