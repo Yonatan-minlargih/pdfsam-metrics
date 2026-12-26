@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDFsam Basic — Software Metrics</title>
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -21,7 +21,12 @@
         <button class="nav-item" data-tab="metrics" role="tab" aria-selected="false" aria-controls="tab-metrics">All 27 Metrics</button>
         <button class="nav-item" data-tab="gqm" role="tab" aria-selected="false" aria-controls="tab-gqm">Goal–Question–Metric</button>
         <button class="nav-item" data-tab="hotspots" role="tab" aria-selected="false" aria-controls="tab-hotspots">Charts &amp; Hotspots</button>
+        <button class="nav-item" data-tab="pipeline" role="tab" aria-selected="false" aria-controls="tab-pipeline">Pipeline &amp; Tools</button>
       </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-title">Demo Tip</div>
+        <p>Hover any <span class="dotted-hint">dotted acronym</span> for its expansion. Click any metric row for its full interpretation.</p>
+      </div>
     </aside>
 
     <!-- Main Document Area -->
@@ -41,6 +46,7 @@
         </div>
 
         <div class="topbar-actions">
+          <button id="presentBtn" class="btn" type="button" title="Toggle larger presentation layout for projector demos">Present Mode</button>
           <button id="runBtn" class="btn btn-primary" type="button">Run Analysis</button>
           <a href="/api/export/csv" class="btn">Export CSV</a>
           <button id="exportJsonBtn" class="btn" type="button">Export JSON</button>
@@ -278,10 +284,84 @@
             </div>
           </div>
         </section>
+        <!-- Pipeline & Tools -->
+        <section id="tab-pipeline" class="tab-panel" role="tabpanel" aria-labelledby="pipelineHeading">
+          <h1 id="pipelineHeading" class="page-title">Pipeline, Wrapped Tools &amp; Validation</h1>
+
+          <div class="panel">
+            <h2>End-to-End Automated Measurement Pipeline</h2>
+            <p class="panel-sub">Zero-Docker toolchain orchestrated by <code>collector/aggregate.py</code> across detached Git worktrees for v5.4.5 and v6.0.0.</p>
+            <div class="flow-strip" id="pipelineFlow"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Wrapped Tools &amp; Auditable Raw Outputs (Deliverable #2)</h2>
+            <p class="panel-sub">Click <strong>Inspect JSON</strong> on any raw output file to view real tool evidence live during demonstration.</p>
+            <div class="table-wrap">
+              <table id="toolsTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Stage / Tool</th>
+                    <th scope="col">Metrics</th>
+                    <th scope="col">Purpose &amp; Wrapper Script</th>
+                    <th scope="col">Raw Output</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Key Audit Corrections (Initial Run vs. Final Verified Results)</h2>
+            <p class="panel-sub">Documented empirical validation comparing earlier regex/headless outputs against the corrected AST and CI-parity pipeline.</p>
+            <div class="table-wrap">
+              <table id="auditTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Area / Metric</th>
+                    <th scope="col">Initial Run</th>
+                    <th scope="col">Verified Final</th>
+                    <th scope="col">Root Cause &amp; Fix Applied</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Data-Driven Recommendations</h2>
+            <div id="recsContainer" class="recs-grid"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Acronym Glossary</h2>
+            <p class="panel-sub">Every acronym across the dashboard also shows an interactive tooltip on hover or keyboard focus.</p>
+            <div id="glossaryGrid" class="glossary-grid"></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <!-- Floating Acronym Tooltip -->
+  <div id="acrTooltip" class="acr-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Raw Tool Output Modal -->
+  <div id="rawModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rawModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong id="rawModalTitle">Raw Output</strong>
+          <div id="rawModalMeta" class="panel-sub" style="margin:2px 0 0 0;"></div>
+        </div>
+        <button id="rawModalClose" class="btn" type="button">Close</button>
+      </div>
+      <pre id="rawModalBody" class="modal-pre"></pre>
+    </div>
+  </div>
+
+  <script src="app.js?v=4"></script>
 </body>
 </html>

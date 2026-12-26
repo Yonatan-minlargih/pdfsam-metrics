@@ -608,9 +608,264 @@ tbody tr:hover { background: var(--surface-subtle); }
   .sidebar {
     position: fixed;
     left: 0;
+    top: 52px;
+    height: calc(100vh - 52px);
     z-index: 30;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
   .content { padding: 20px 16px 40px 16px; }
   .topbar { padding: 0 12px 0 8px; }
+}
+
+/* Sidebar Demo Tip */
+.sidebar-foot {
+  margin-top: auto;
+  padding: 12px 10px 4px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.sidebar-foot-title {
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10.5px;
+  margin-bottom: 4px;
+}
+.sidebar-foot p { margin: 0; }
+.dotted-hint {
+  border-bottom: 1.5px dotted var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Acronym Tooltip */
+abbr.acr {
+  text-decoration: none;
+  border-bottom: 1px dotted #8C8A84;
+  cursor: help;
+  border-radius: 2px;
+  padding: 0 0.5px;
+}
+abbr.acr:hover,
+abbr.acr:focus-visible {
+  background: var(--accent-tint);
+  border-bottom-color: var(--accent);
+  color: var(--accent-hover);
+  outline: none;
+}
+.acr-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 310px;
+  background: #1F2328;
+  color: #FFFFFF;
+  padding: 9px 12px;
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.acr-tooltip strong {
+  display: block;
+  font-size: 12.5px;
+  color: #FFFFFF;
+  margin-bottom: 2px;
+}
+.acr-tooltip span {
+  color: #D6DBE0;
+}
+
+/* Interpretation Drawer */
+.interp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-bottom: 8px;
+}
+.interp-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 9px 11px;
+}
+.interp-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.interp-box p {
+  margin: 0;
+  font-size: 12.2px;
+  color: var(--text);
+  line-height: 1.45;
+}
+@media (max-width: 980px) {
+  .interp-grid { grid-template-columns: 1fr; }
+}
+
+/* Pipeline Flow Strip */
+.flow-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.flow-step {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  border-radius: var(--radius);
+  padding: 12px;
+  position: relative;
+}
+.flow-num {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--accent-tint);
+  color: var(--accent-hover);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-bottom: 6px;
+}
+.flow-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.flow-desc {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Recommendations Grid */
+.recs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.rec-card {
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+}
+.rec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.rec-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.rec-detail {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Glossary Grid */
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px 14px;
+}
+.glossary-item {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+  font-size: 12.2px;
+}
+.glossary-item strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.glossary-item span {
+  display: block;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+/* Raw Output Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 23, 42, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.modal-card {
+  width: min(920px, 96vw);
+  max-height: 86vh;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.modal-pre {
+  margin: 12px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: auto;
+  flex: 1;
+  font-size: 11.8px;
+  line-height: 1.45;
+  background: #F8FAFC;
+  padding: 14px 16px 20px;
+}
+
+/* Presentation Mode (for classroom projector demos) */
+body.present-mode {
+  font-size: 16px;
+}
+body.present-mode .sidebar {
+  margin-left: -232px;
+}
+body.present-mode .content {
+  max-width: 1420px;
+  padding: 26px 44px 56px 44px;
+}
+body.present-mode .page-title {
+  font-size: 32px;
+}
+body.present-mode .kpi-val {
+  font-size: 29px;
+}
+body.present-mode table {
+  font-size: 14px;
+}
+body.present-mode th {
+  font-size: 12px;
+}
+body.present-mode #presentBtn {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  font-weight: 600;
 }

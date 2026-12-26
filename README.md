@@ -28,8 +28,11 @@ Lightweight pipeline and interactive web dashboard for the **Software Metrics-Ba
 - `collector/effort_cost_calculator.py` — Basic COCOMO I (Organic Mode) + gross/net delta notes + 3-scenario AC sensitivity
 - `collector/aggregate.py` — runs all collectors across `v5.4.5` and `v6.0.0` via temporary `git worktree` checkouts
 - `config/function_points_spec.json` — auditable IFPUG 4.x user-view inventory & 14 GSC ratings
-- `server.py` — zero-dependency Python HTTP server (`/api/metrics`, `/api/export/csv`, `/api/run`)
-- `dashboard/` — interactive HTML/CSS/JS + Chart.js dashboard
+- `server.py` — zero-dependency Python HTTP server (`/api/metrics`, `/api/export/csv`, `/api/raw/<file>`, `/api/run`) with no-cache headers
+- `dashboard/` — presentation-ready HTML/CSS/JS + Chart.js dashboard featuring:
+  - **5 tabs:** Overview, All 27 Metrics (with **Why / How / Interpretation** drawers), Goal–Question–Metric (clickable rows), Charts & Hotspots (with `Include i18n (.po)` toggle), and **Pipeline & Tools** (visual 6-stage flow, live **Inspect JSON** raw tool output modal, Before/After audit corrections, recommendations & acronym glossary)
+  - **Interactive acronym tooltips** (hover or keyboard-focus any dotted acronym across the entire site for its expansion and plain-English definition)
+  - **Present Mode** toggle for larger classroom/projector readability
 
 ## Quick Start (Windows PowerShell)
 

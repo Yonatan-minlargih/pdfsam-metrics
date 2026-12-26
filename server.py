@@ -58,6 +58,34 @@ class MetricsHandler(SimpleHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if parsed.path == "/api/raw-list":
+            raw_dir = DATA_DIR / "raw"
+            files = []
+            if raw_dir.exists():
+                for p in sorted(raw_dir.glob("*.json")):
+                    files.append({"name": p.name, "size_kb": round(p.stat().st_size / 1024, 1)})
+            self._send_json(200, {"files": files})
+            return
+
+        if parsed.path.startswith("/api/raw/"):
+            fname = parsed.path[len("/api/raw/"):]
+            # Strict basename guard against path traversal
+            if "/" in fname or "\\" in fname or ".." in fname or not fname.endswith(".json"):
+                self._send_json(400, {"error": "Invalid raw file name."})
+                return
+            rpath = (DATA_DIR / "raw" / fname).resolve()
+            if not rpath.exists() or rpath.parent != (DATA_DIR / "raw").resolve():
+                self._send_json(404, {"error": "Raw tool output not found."})
+                return
+            body = rpath.read_bytes()
+            # Cap inline preview to 120 KB so huge raw JSON files remain snappy
+            if len(body) > 120_000:
+                snippet = body[:120_000].decode("utf-8", errors="ignore")
+                self._send_json(200, {"name": fname, "truncated": True, "size_bytes": len(body), "preview": snippet})
+                return
+            self._send_json(200, {"name": fname, "truncated": False, "size_bytes": len(body), "preview": body.decode("utf-8", errors="ignore")})
+            return
+
         if parsed.path == "/api/export/csv":
             cpath = DATA_DIR / "metrics_summary.csv"
             if not cpath.exists():
