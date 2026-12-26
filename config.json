@@ -29,7 +29,7 @@
   ],
   "benchmarks": {
     "cyclomatic_complexity_avg_method": { "good": 5, "warn": 10, "unit": "CC/method", "source": "McCabe / SEI" },
-    "maintainability_index": { "good": 65, "warn": 40, "unit": "0-100", "source": "Microsoft / Coleman-Oman" },
+    "maintainability_index": { "good": 20, "warn": 10, "unit": "0-100", "source": "Microsoft Visual Studio Code Metrics" },
     "wmc_avg": { "good": 20, "warn": 40, "unit": "WMC/class", "source": "Chidamber & Kemerer" },
     "dit_max": { "good": 3, "warn": 5, "unit": "depth", "source": "Chidamber & Kemerer" },
     "noc_avg": { "good": 2, "warn": 5, "unit": "children", "source": "Chidamber & Kemerer" },

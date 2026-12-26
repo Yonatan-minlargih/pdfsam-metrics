@@ -65,6 +65,18 @@ def _fetch_issues_by_label(slug: str, label: str, state: str = "all", per_page: 
     return [item for item in data if "pull_request" not in item]
 
 
+def _fetch_all_closed_prs(slug: str, max_pages: int = 15) -> List[Dict[str, Any]]:
+    all_prs: List[Dict[str, Any]] = []
+    for page in range(1, max_pages + 1):
+        data = _gh_api(f"repos/{slug}/pulls?state=closed&per_page=100&page={page}")
+        if not isinstance(data, list) or not data:
+            break
+        all_prs.extend(data)
+        if len(data) < 100:
+            break
+    return all_prs
+
+
 def _days_between(start: str | None, end: str | None) -> float | None:
     d0, d1 = _parse_iso(start), _parse_iso(end)
     if not d0 or not d1:
@@ -88,6 +100,7 @@ def _snapshot_as_of(
     prs: List[Dict[str, Any]],
     cutoff: datetime | None,
     main_sloc: int,
+    window_start: datetime | None = None,
 ) -> Dict[str, Any]:
     ksloc = (main_sloc / 1000.0) if main_sloc > 0 else 1.0
 
@@ -129,12 +142,29 @@ def _snapshot_as_of(
         if (d := _days_between(p.get("created_at"), p.get("merged_at"))) is not None
     ]
     bot_prs = [p for p in merged_prs if _is_bot_pr(p)]
-    tr_prs = [p for p in merged_prs if not _is_bot_pr(p) and _is_translation_pr(p)]
-    human_code_prs = [p for p in merged_prs if not _is_bot_pr(p) and not _is_translation_pr(p)]
+    non_bot_prs = [p for p in merged_prs if not _is_bot_pr(p)]
+    non_bot_durations = [
+        d for p in non_bot_prs
+        if (d := _days_between(p.get("created_at"), p.get("merged_at"))) is not None
+    ]
+    tr_prs = [p for p in non_bot_prs if _is_translation_pr(p)]
+    human_code_prs = [p for p in non_bot_prs if not _is_translation_pr(p)]
     human_pr_durations = [
         d for p in human_code_prs
         if (d := _days_between(p.get("created_at"), p.get("merged_at"))) is not None
     ]
+    window_prs = [
+        p for p in merged_prs
+        if window_start is not None
+        and (dm := _parse_iso(p.get("merged_at"))) is not None
+        and dm > window_start
+    ]
+    window_pr_durations = [
+        d for p in window_prs
+        if (d := _days_between(p.get("created_at"), p.get("merged_at"))) is not None
+    ]
+    window_bot_n = sum(1 for p in window_prs if _is_bot_pr(p))
+    window_non_bot_n = len(window_prs) - window_bot_n
 
     return {
         "cutoff": cutoff.isoformat() if cutoff else "current",
@@ -159,12 +189,20 @@ def _snapshot_as_of(
         "enh_n": len(enh_durations),
         "pr_n": len(pr_durations),
         "pr_bot_n": len(bot_prs),
+        "pr_non_bot_n": len(non_bot_durations),
+        "pr_non_bot_merge_mean_days": round(statistics.mean(non_bot_durations), 2) if non_bot_durations else None,
+        "pr_non_bot_merge_median_days": round(statistics.median(non_bot_durations), 2) if non_bot_durations else None,
         "pr_translation_n": len(tr_prs),
         "pr_human_code_n": len(human_pr_durations),
         "pr_merge_mean_days": round(statistics.mean(pr_durations), 2) if pr_durations else None,
         "pr_merge_median_days": round(statistics.median(pr_durations), 2) if pr_durations else None,
         "pr_human_merge_mean_days": round(statistics.mean(human_pr_durations), 2) if human_pr_durations else None,
         "pr_human_merge_median_days": round(statistics.median(human_pr_durations), 2) if human_pr_durations else None,
+        "pr_window_n": len(window_pr_durations),
+        "pr_window_bot_n": window_bot_n,
+        "pr_window_non_bot_n": window_non_bot_n,
+        "pr_window_merge_mean_days": round(statistics.mean(window_pr_durations), 2) if window_pr_durations else None,
+        "pr_window_merge_median_days": round(statistics.median(window_pr_durations), 2) if window_pr_durations else None,
     }
 
 
@@ -214,8 +252,7 @@ def collect_github_metrics(
     cache_path = raw_dir / "github_issues.json"
     bugs = _fetch_issues_by_label(slug, "bug", state="all", per_page=100)
     enhancements = _fetch_issues_by_label(slug, "enhancement", state="all", per_page=100)
-    prs_raw = _gh_api(f"repos/{slug}/pulls?state=closed&per_page=100")
-    prs = prs_raw if isinstance(prs_raw, list) else []
+    prs = _fetch_all_closed_prs(slug)
     total_closed_q = _gh_api(f"search/issues?q=repo:{slug}+is:issue+is:closed") or {}
 
     connected = bool(bugs or enhancements or prs)
@@ -243,9 +280,9 @@ def collect_github_metrics(
     d_v2 = _parse_iso(v2_date)
 
     # STRICT release-date cutoff snapshots (zero post-v6.0.0 data leakage!)
-    snap_v1 = _snapshot_as_of(bugs, enhancements, prs, d_v1, sloc1)
-    snap_v2 = _snapshot_as_of(bugs, enhancements, prs, d_v2, main_sloc_v2)
-    snap_current = _snapshot_as_of(bugs, enhancements, prs, None, main_sloc_v2)
+    snap_v1 = _snapshot_as_of(bugs, enhancements, prs, d_v1, sloc1, window_start=d_v0)
+    snap_v2 = _snapshot_as_of(bugs, enhancements, prs, d_v2, main_sloc_v2, window_start=d_v1)
+    snap_current = _snapshot_as_of(bugs, enhancements, prs, None, main_sloc_v2, window_start=d_v2)
 
     # Window enhancement activity (v0..v1 and v1..v2)
     win_v1_enh, win_v1_all = _window_enh_activity(slug, enhancements, d_v0, d_v1, live=connected)
@@ -318,8 +355,21 @@ def collect_github_metrics(
             "change_impl_time_median_days": snap_v2["cr_impl_median_days"],
         },
         "review_efficiency": {
+            "merged_prs_v1_window_n": snap_v1["pr_window_n"],
+            "pr_window_bot_v1_n": snap_v1["pr_window_bot_n"],
+            "pr_window_non_bot_v1_n": snap_v1["pr_window_non_bot_n"],
+            "pr_window_mean_v1_days": snap_v1["pr_window_merge_mean_days"],
+            "pr_window_median_v1_days": snap_v1["pr_window_merge_median_days"],
+            "merged_prs_v2_window_n": snap_v2["pr_window_n"],
+            "pr_window_bot_v2_n": snap_v2["pr_window_bot_n"],
+            "pr_window_non_bot_v2_n": snap_v2["pr_window_non_bot_n"],
+            "pr_window_mean_v2_days": snap_v2["pr_window_merge_mean_days"],
+            "pr_window_median_v2_days": snap_v2["pr_window_merge_median_days"],
             "merged_prs_v1_sampled": snap_v1["pr_n"],
             "pr_bot_v1_n": snap_v1["pr_bot_n"],
+            "pr_non_bot_v1_n": snap_v1["pr_non_bot_n"],
+            "pr_non_bot_mean_v1_days": snap_v1["pr_non_bot_merge_mean_days"],
+            "pr_non_bot_median_v1_days": snap_v1["pr_non_bot_merge_median_days"],
             "pr_translation_v1_n": snap_v1["pr_translation_n"],
             "pr_human_code_v1_n": snap_v1["pr_human_code_n"],
             "pr_merge_time_mean_v1_days": snap_v1["pr_merge_mean_days"],
@@ -327,6 +377,9 @@ def collect_github_metrics(
             "pr_human_merge_mean_v1_days": snap_v1["pr_human_merge_mean_days"],
             "merged_prs_sampled": snap_v2["pr_n"],
             "pr_bot_n": snap_v2["pr_bot_n"],
+            "pr_non_bot_n": snap_v2["pr_non_bot_n"],
+            "pr_non_bot_mean_days": snap_v2["pr_non_bot_merge_mean_days"],
+            "pr_non_bot_median_days": snap_v2["pr_non_bot_merge_median_days"],
             "pr_translation_n": snap_v2["pr_translation_n"],
             "pr_human_code_n": snap_v2["pr_human_code_n"],
             "pr_merge_time_mean_days": snap_v2["pr_merge_mean_days"],
@@ -335,6 +388,6 @@ def collect_github_metrics(
             "pr_human_merge_median_days": snap_v2["pr_human_merge_median_days"],
             "merged_prs_current_n": snap_current["pr_n"],
             "pr_merge_time_mean_current_days": snap_current["pr_merge_mean_days"],
-            "note": "Internal review hours are unavailable in public OSS repos; PR created-to-merged turnaround is used strictly as of each release cutoff, separating automated bot/translation PRs from human code PRs.",
+            "note": "Paginated fetch of all closed PRs (224 closed / 124 merged). Primary M24 reports PRs merged inside each non-overlapping release window; cumulative all-time and non-bot PR stats up to each release tag are also retained.",
         },
     }

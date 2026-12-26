@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T12:26:30.025409+00:00",
+  "generated_at": "2026-12-26T14:09:59.366754+00:00",
   "project": {
     "name": "PDFsam Basic",
     "repo_url": "https://github.com/torakiki/pdfsam",
@@ -194,9 +194,9 @@
       },
       "unit": "0\u2013100",
       "tool": "javaparser-ast-3.26.4",
-      "benchmark": ">= 65 good / >= 40 warn",
-      "status": "warn",
-      "note": "Uses avg method CC (not WMC sum). Classic Oman-Hagemeister (incl. comment ratio) avg: v1=124.08, v2=123.44."
+      "benchmark": ">= 20 good / >= 10 warn",
+      "status": "good",
+      "note": "Microsoft VS thresholds: 20-100 Good, 10-19 Moderate, 0-9 Low. Uses avg callable CC. Outliers: SelectionTable = 5.36 (Low), PreferenceConfig = 15.06 (Moderate), SingleSelectionPane = 16.05 (Moderate). Classic Oman-Hagemeister avg: v1=124.08, v2=123.44."
     },
     {
       "id": "M05",
@@ -240,8 +240,8 @@
       "goal": "G1",
       "question": "Q1.3",
       "name": "Depth of Inheritance Tree (DIT max)",
-      "v1": 10,
-      "v2": 10,
+      "v1": 11,
+      "v2": 11,
       "delta": {
         "abs": 0,
         "pct": 0.0
@@ -250,7 +250,7 @@
       "tool": "javaparser-ast-3.26.4",
       "benchmark": "<= 3 good / <= 5 warn",
       "status": "risk",
-      "note": "Includes known JDK/JavaFX superclass depths (e.g., TableView=5, VBox=5, Button=7). Avg DIT in v2: 2.95."
+      "note": "All types incl. nested classes: max 11 (MoveUpButton -> BaseMoveSelectedButton -> ToolbarButton -> ToolBoundButton -> Button). Top-level max: 10 (ToolSelectableSidebarButton). Includes JDK/JavaFX depths (Button=7). Avg top-level DIT in v2: 2.95."
     },
     {
       "id": "M08",
@@ -387,14 +387,14 @@
       "v1": 53.85,
       "v2": 75.28,
       "delta": {
-        "abs": 21.43,
-        "pct": 39.8
+        "abs": null,
+        "pct": null
       },
       "unit": "%",
       "tool": "maven-surefire / jacoco",
       "benchmark": ">= 80% good / >= 60% warn",
       "status": "warn",
-      "note": "v1: 17 modules (branch: 45.0%). v2: 17 modules (5466/7261 lines; branch: 65.57%)."
+      "note": "Not directly comparable across environments: v1 ran headless Monocle (17 modules, branch 45.0%) while v2 ran native Windows matching CI (17 modules, 5466/7261 lines, branch 65.57%)."
     },
     {
       "id": "M16",
@@ -405,14 +405,14 @@
       "v1": 99.15,
       "v2": 100.0,
       "delta": {
-        "abs": 0.85,
-        "pct": 0.9
+        "abs": null,
+        "pct": null
       },
       "unit": "%",
       "tool": "maven-surefire / jacoco",
       "benchmark": ">= 98% good / >= 90% warn",
       "status": "good",
-      "note": "v1: 698/704 (190 suites, 2 skipped). v2: 918/918 (226 suites, 13 skipped). All executed modules passed 100%."
+      "note": "Not directly comparable across environments: v1 ran headless Monocle (698/704, 190 suites) while v2 ran native Windows matching CI (918/918, 226 suites, 13 skipped). All executed modules passed 100%."
     },
     {
       "id": "M17",
@@ -482,9 +482,9 @@
       },
       "unit": "%",
       "tool": "gh-cli / github-rest-api",
-      "benchmark": ">= 80% good / >= 60% warn",
-      "status": "good",
-      "note": "Historical enhancement-labeled issues as of release cutoff: 62/64 (no new labels since 2017-10-22)."
+      "benchmark": "Historical (informational)",
+      "status": "info",
+      "note": "Historical enhancement-labeled issues only (62/64). Rated Informational because the 'enhancement' label stopped being used after 2017-10-22."
     },
     {
       "id": "M21",
@@ -528,17 +528,17 @@
       "goal": "G3",
       "question": "Q3.3",
       "name": "Traceability Coverage (commit->issue)",
-      "v1": 13.5,
-      "v2": 7.5,
+      "v1": 8.82,
+      "v2": 2.94,
       "delta": {
-        "abs": -6.0,
-        "pct": -44.4
+        "abs": -5.88,
+        "pct": -66.7
       },
       "unit": "%",
       "tool": "git",
       "benchmark": ">= 80% good / >= 50% warn",
       "status": "risk",
-      "note": "Latest 200 commits referencing #issue at each tag. Delta v1..v2 (human commits): 3.85%."
+      "note": "Non-overlapping release windows: v1 (v5.4.0..v5.4.5)=3/34 (8.82%); v2 (v5.4.5..v6.0.0)=1/34 (2.94%). Reference overlapping latest-200 window: 13.5% / 7.5%."
     },
     {
       "id": "M24",
@@ -546,17 +546,17 @@
       "goal": "G4",
       "question": "Q4.1",
       "name": "Review Efficiency (PR merge time)",
-      "v1": 10.2,
-      "v2": 9.94,
+      "v1": 6.53,
+      "v2": 1.27,
       "delta": {
-        "abs": -0.26,
-        "pct": -2.5
+        "abs": -5.26,
+        "pct": -80.6
       },
       "unit": "days",
       "tool": "gh-cli / github-rest-api",
       "benchmark": "<= 2d ideal",
       "status": "info",
-      "note": "Strict release cutoffs (post-v6.0.0 PRs excluded: 8). v1: n=33 (28 bot, 5 human code). v2: n=34 (29 bot, 0 .po, 5 human code; median 7.15d)."
+      "note": "Merged inside each release window (paginated GitHub fetch, 224 closed / 124 merged): v1=6.53d (n=13, median 1.32d); v2=1.27d (n=1, bot PR #819). Cumulative all merged <= release: v1=14.15d (n=115), v2=14.04d (n=116). Non-bot <= v6.0.0: n=23, mean 44.77d, median 4.86d."
     },
     {
       "id": "M25",
@@ -599,7 +599,7 @@
       "category": "Cost & Effort",
       "goal": "G4",
       "question": "Q4.2",
-      "name": "Cost Variance (EV \u2212 AC, model est.)",
+      "name": "Cost Variance (EV - AC, model est.)",
       "v1": 897.0,
       "v2": 4798.0,
       "delta": {
@@ -610,15 +610,21 @@
       "tool": "basic-cocomo-i-organic",
       "benchmark": ">= $0 under/on budget",
       "status": "info",
-      "note": "EV=$7,271 (1.07 PM). AC commit-day proxy (8d=0.36 PM): $2,473 (CV=+$4,798, CPI=2.94). Sensitivity: 50% FTE=$7,026 (CV=$245); 100% FTE=$14,051 (CV=$-6,780)."
+      "note": "EV=$7,271 (1.07 PM). AC commit-day proxy (8d=0.36 PM): $2,473 (CV=+$4,798, CPI=2.94). Sensitivity: 50% FTE=$7,026 (CV=$245, CPI=1.03); 100% FTE=$14,051 (CV=$-6,780, CPI=0.52)."
     }
   ],
   "recommendations": [
     {
       "type": "Refactoring",
       "priority": "High",
-      "title": "Decompose high-complexity classes (WMC / CC hotspots)",
-      "detail": "Extract cohesive helper methods/strategies from SelectionTable, SingleSelectionPane, PdfsamApp to keep callable Cyclomatic Complexity below 10 (Ch. 6 Slide 13) and raise Maintainability Index above 65."
+      "title": "Decompose high-complexity classes (WMC, LCOM*, and CC hotspots)",
+      "detail": "Decompose SelectionTable, SingleSelectionPane, PdfsamApp: keep SelectionTable methods below CC 10 (currently max CC 19, WMC 80, MI 5.36), while refactoring SingleSelectionPane and PdfsamApp (both already max CC 4) to reduce WMC, LCOM*, and coupling."
+    },
+    {
+      "type": "Testing & CI",
+      "priority": "High",
+      "title": "Raise coverage in pdfsam-basic and tool modules",
+      "detail": "Prioritize pdfsam-basic (28.0% line, 0.0% branch, 7/25 lines) and the seven PDF tool modules between 40.21% and 59.78% (especially pdfsam-alternate-mix at 40.21%). Preserve @{argLine} in Surefire and enforce a JaCoCo CI threshold."
     },
     {
       "type": "Refactoring",
@@ -1182,7 +1188,10 @@
           "wmc_avg": 5.2,
           "wmc_max": 80,
           "dit_avg": 2.96,
-          "dit_max": 10,
+          "dit_max": 11,
+          "dit_max_class": "MoveUpButton",
+          "dit_max_top_level": 10,
+          "dit_max_top_level_class": "ToolSelectableSidebarButton",
           "noc_avg": 0.19,
           "noc_max": 8,
           "cbo_avg": 3.16,
@@ -2796,7 +2805,10 @@
           "wmc_avg": 5.25,
           "wmc_max": 80,
           "dit_avg": 2.95,
-          "dit_max": 10,
+          "dit_max": 11,
+          "dit_max_class": "MoveUpButton",
+          "dit_max_top_level": 10,
+          "dit_max_top_level_class": "ToolSelectableSidebarButton",
           "noc_avg": 0.19,
           "noc_max": 8,
           "cbo_avg": 3.17,
@@ -4880,14 +4892,22 @@
           "cr_impl_mean_days": 161.11,
           "cr_impl_median_days": 7.21,
           "enh_n": 62,
-          "pr_n": 33,
-          "pr_bot_n": 28,
-          "pr_translation_n": 0,
-          "pr_human_code_n": 5,
-          "pr_merge_mean_days": 10.2,
-          "pr_merge_median_days": 7.16,
-          "pr_human_merge_mean_days": 7.69,
-          "pr_human_merge_median_days": 7.15
+          "pr_n": 115,
+          "pr_bot_n": 92,
+          "pr_non_bot_n": 23,
+          "pr_non_bot_merge_mean_days": 44.77,
+          "pr_non_bot_merge_median_days": 4.86,
+          "pr_translation_n": 8,
+          "pr_human_code_n": 15,
+          "pr_merge_mean_days": 14.15,
+          "pr_merge_median_days": 0.38,
+          "pr_human_merge_mean_days": 29.58,
+          "pr_human_merge_median_days": 0.91,
+          "pr_window_n": 13,
+          "pr_window_bot_n": 12,
+          "pr_window_non_bot_n": 1,
+          "pr_window_merge_mean_days": 6.53,
+          "pr_window_merge_median_days": 1.32
         },
         "v2": {
           "cutoff": "2026-03-30T16:30:38+02:00",
@@ -4910,14 +4930,22 @@
           "cr_impl_mean_days": 161.11,
           "cr_impl_median_days": 7.21,
           "enh_n": 62,
-          "pr_n": 34,
-          "pr_bot_n": 29,
-          "pr_translation_n": 0,
-          "pr_human_code_n": 5,
-          "pr_merge_mean_days": 9.94,
-          "pr_merge_median_days": 7.15,
-          "pr_human_merge_mean_days": 7.69,
-          "pr_human_merge_median_days": 7.15
+          "pr_n": 116,
+          "pr_bot_n": 93,
+          "pr_non_bot_n": 23,
+          "pr_non_bot_merge_mean_days": 44.77,
+          "pr_non_bot_merge_median_days": 4.86,
+          "pr_translation_n": 8,
+          "pr_human_code_n": 15,
+          "pr_merge_mean_days": 14.04,
+          "pr_merge_median_days": 0.43,
+          "pr_human_merge_mean_days": 29.58,
+          "pr_human_merge_median_days": 0.91,
+          "pr_window_n": 1,
+          "pr_window_bot_n": 1,
+          "pr_window_non_bot_n": 0,
+          "pr_window_merge_mean_days": 1.27,
+          "pr_window_merge_median_days": 1.27
         },
         "current": {
           "cutoff": "current",
@@ -4940,14 +4968,22 @@
           "cr_impl_mean_days": 161.11,
           "cr_impl_median_days": 7.21,
           "enh_n": 62,
-          "pr_n": 42,
-          "pr_bot_n": 33,
-          "pr_translation_n": 2,
-          "pr_human_code_n": 7,
-          "pr_merge_mean_days": 9.73,
-          "pr_merge_median_days": 5.57,
-          "pr_human_merge_mean_days": 7.48,
-          "pr_human_merge_median_days": 7.15
+          "pr_n": 124,
+          "pr_bot_n": 97,
+          "pr_non_bot_n": 27,
+          "pr_non_bot_merge_mean_days": 39.76,
+          "pr_non_bot_merge_median_days": 4.86,
+          "pr_translation_n": 10,
+          "pr_human_code_n": 17,
+          "pr_merge_mean_days": 13.7,
+          "pr_merge_median_days": 0.64,
+          "pr_human_merge_mean_days": 26.92,
+          "pr_human_merge_median_days": 0.91,
+          "pr_window_n": 8,
+          "pr_window_bot_n": 4,
+          "pr_window_non_bot_n": 4,
+          "pr_window_merge_mean_days": 8.86,
+          "pr_window_merge_median_days": 3.66
         }
       },
       "issues": {
@@ -4999,24 +5035,40 @@
         "change_impl_time_median_days": 7.21
       },
       "review_efficiency": {
-        "merged_prs_v1_sampled": 33,
-        "pr_bot_v1_n": 28,
-        "pr_translation_v1_n": 0,
-        "pr_human_code_v1_n": 5,
-        "pr_merge_time_mean_v1_days": 10.2,
-        "pr_merge_time_median_v1_days": 7.16,
-        "pr_human_merge_mean_v1_days": 7.69,
-        "merged_prs_sampled": 34,
-        "pr_bot_n": 29,
-        "pr_translation_n": 0,
-        "pr_human_code_n": 5,
-        "pr_merge_time_mean_days": 9.94,
-        "pr_merge_time_median_days": 7.15,
-        "pr_human_merge_mean_days": 7.69,
-        "pr_human_merge_median_days": 7.15,
-        "merged_prs_current_n": 42,
-        "pr_merge_time_mean_current_days": 9.73,
-        "note": "Internal review hours are unavailable in public OSS repos; PR created-to-merged turnaround is used strictly as of each release cutoff, separating automated bot/translation PRs from human code PRs."
+        "merged_prs_v1_window_n": 13,
+        "pr_window_bot_v1_n": 12,
+        "pr_window_non_bot_v1_n": 1,
+        "pr_window_mean_v1_days": 6.53,
+        "pr_window_median_v1_days": 1.32,
+        "merged_prs_v2_window_n": 1,
+        "pr_window_bot_v2_n": 1,
+        "pr_window_non_bot_v2_n": 0,
+        "pr_window_mean_v2_days": 1.27,
+        "pr_window_median_v2_days": 1.27,
+        "merged_prs_v1_sampled": 115,
+        "pr_bot_v1_n": 92,
+        "pr_non_bot_v1_n": 23,
+        "pr_non_bot_mean_v1_days": 44.77,
+        "pr_non_bot_median_v1_days": 4.86,
+        "pr_translation_v1_n": 8,
+        "pr_human_code_v1_n": 15,
+        "pr_merge_time_mean_v1_days": 14.15,
+        "pr_merge_time_median_v1_days": 0.38,
+        "pr_human_merge_mean_v1_days": 29.58,
+        "merged_prs_sampled": 116,
+        "pr_bot_n": 93,
+        "pr_non_bot_n": 23,
+        "pr_non_bot_mean_days": 44.77,
+        "pr_non_bot_median_days": 4.86,
+        "pr_translation_n": 8,
+        "pr_human_code_n": 15,
+        "pr_merge_time_mean_days": 14.04,
+        "pr_merge_time_median_days": 0.43,
+        "pr_human_merge_mean_days": 29.58,
+        "pr_human_merge_median_days": 0.91,
+        "merged_prs_current_n": 124,
+        "pr_merge_time_mean_current_days": 13.7,
+        "note": "Paginated fetch of all closed PRs (224 closed / 124 merged). Primary M24 reports PRs merged inside each non-overlapping release window; cumulative all-time and non-bot PR stats up to each release tag are also retained."
       }
     },
     "maven_v1": {

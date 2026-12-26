@@ -842,8 +842,16 @@ public class AstAnalyzer {
         double sumWmc = 0, sumDit = 0, sumNoc = 0, sumCbo = 0, sumCboTotal = 0, sumRfc = 0;
         double sumLcom = 0; int lcomCount = 0;
         double sumMiVs = 0, sumMiClassic = 0, minMiVs = 100.0;
-        int maxWmc = 0, maxDit = 0, maxNoc = 0, maxCbo = 0, maxRfc = 0;
+        int maxWmc = 0, maxDitTopLevel = 0, maxDitAllTypes = 0, maxNoc = 0, maxCbo = 0, maxRfc = 0;
+        String maxDitClass = "";
+        String maxDitTopLevelClass = "";
         double maxLcom = 0.0;
+        for (TypeRecord tr : allTypeRecs) {
+            if (tr.dit > maxDitAllTypes) {
+                maxDitAllTypes = tr.dit;
+                maxDitClass = tr.name;
+            }
+        }
         int kindClass = 0, kindInterface = 0, kindEnum = 0, kindRecord = 0;
         for (TypeRecord tr : allTypeRecs) {
             switch (tr.kind) {
@@ -861,7 +869,11 @@ public class AstAnalyzer {
             totalCc += tr.wmc;
             maxMethodCc = Math.max(maxMethodCc, tr.maxMethodCc);
             sumWmc += tr.wmc; maxWmc = Math.max(maxWmc, tr.wmc);
-            sumDit += tr.dit; maxDit = Math.max(maxDit, tr.dit);
+            sumDit += tr.dit;
+            if (tr.dit > maxDitTopLevel) {
+                maxDitTopLevel = tr.dit;
+                maxDitTopLevelClass = tr.name;
+            }
             sumNoc += tr.noc; maxNoc = Math.max(maxNoc, tr.noc);
             sumCbo += tr.cboInternal; maxCbo = Math.max(maxCbo, tr.cboInternal);
             sumCboTotal += tr.cboTotal;
@@ -978,7 +990,10 @@ public class AstAnalyzer {
         ck.put("wmc_avg", round2(sumWmc / n));
         ck.put("wmc_max", maxWmc);
         ck.put("dit_avg", round2(sumDit / n));
-        ck.put("dit_max", maxDit);
+        ck.put("dit_max", maxDitAllTypes);
+        ck.put("dit_max_class", maxDitClass);
+        ck.put("dit_max_top_level", maxDitTopLevel);
+        ck.put("dit_max_top_level_class", maxDitTopLevelClass);
         ck.put("noc_avg", round2(sumNoc / n));
         ck.put("noc_max", maxNoc);
         ck.put("cbo_avg", round2(sumCbo / n));

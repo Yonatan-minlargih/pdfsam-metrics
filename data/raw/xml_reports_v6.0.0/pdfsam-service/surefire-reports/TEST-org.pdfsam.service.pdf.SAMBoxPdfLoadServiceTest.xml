@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest" time="1.283" tests="5" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="java.specification.version" value="25"/>
+    <property name="javafx.runtime.version" value="25.0.2+4"/>
+    <property name="sun.cpu.isalist" value="amd64"/>
+    <property name="sun.jnu.encoding" value="Cp1252"/>
+    <property name="java.class.path" value="C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-service\target\test-classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-service\target\classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-core\target\classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-i18n\target\classes;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-base\25.0.2\javafx-base-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-base\25.0.2\javafx-base-25.0.2-win.jar;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-model\target\classes;C:\Users\Yonat\.m2\repository\org\sejda\sejda-conversion\6.0.0.M2\sejda-conversion-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-controls\25.0.2\javafx-controls-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-controls\25.0.2\javafx-controls-25.0.2-win.jar;C:\Users\Yonat\.m2\repository\org\kordamp\ikonli\ikonli-unicons-pack\12.4.0\ikonli-unicons-pack-12.4.0.jar;C:\Users\Yonat\.m2\repository\org\kordamp\ikonli\ikonli-core\12.4.0\ikonli-core-12.4.0.jar;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-persistence\target\classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-themes\target\classes;C:\Users\Yonat\.m2\repository\org\sejda\sejda-model\6.0.0.M2\sejda-model-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\apache\commons\commons-lang3\3.20.0\commons-lang3-3.20.0.jar;C:\Users\Yonat\.m2\repository\commons-io\commons-io\2.21.0\commons-io-2.21.0.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-io\5.0.0.M1\sejda-io-5.0.0.M1.jar;C:\Users\Yonat\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-core\6.0.0.M2\sejda-core-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\com\ibm\icu\icu4j\78.3\icu4j-78.3.jar;C:\Users\Yonat\.m2\repository\org\glassfish\jakarta.el\4.0.2\jakarta.el-4.0.2.jar;C:\Users\Yonat\.m2\repository\jakarta\el\jakarta.el-api\4.0.0\jakarta.el-api-4.0.0.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-sambox\6.0.0.M2\sejda-sambox-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-fonts\6.0.0.M2\sejda-fonts-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\sejda\sambox\4.0.0.M3\sambox-4.0.0.M3.jar;C:\Users\Yonat\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.17\jcl-over-slf4j-2.0.17.jar;C:\Users\Yonat\.m2\repository\org\apache\pdfbox\fontbox\2.0.35\fontbox-2.0.35.jar;C:\Users\Yonat\.m2\repository\org\apache\pdfbox\xmpbox\3.0.7\xmpbox-3.0.7.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-image-writers\6.0.0.M2\sejda-image-writers-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-core\3.13.1\imageio-core-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\common\common-lang\3.13.1\common-lang-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\common\common-io\3.13.1\common-io-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\common\common-image\3.13.1\common-image-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-metadata\3.13.1\imageio-metadata-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-tiff\3.13.1\imageio-tiff-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-jpeg\3.13.1\imageio-jpeg-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\drewnoakes\metadata-extractor\2.19.0\metadata-extractor-2.19.0.jar;C:\Users\Yonat\.m2\repository\com\adobe\xmp\xmpcore\6.1.11\xmpcore-6.1.11.jar;C:\Users\Yonat\.m2\repository\net\coobird\thumbnailator\0.4.21\thumbnailator-0.4.21.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.83\bcprov-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcmail-jdk18on\1.83\bcmail-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcpkix-jdk18on\1.83\bcpkix-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcutil-jdk18on\1.83\bcutil-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\hibernate\validator\hibernate-validator\7.0.5.Final\hibernate-validator-7.0.5.Final.jar;C:\Users\Yonat\.m2\repository\org\jboss\logging\jboss-logging\3.4.1.Final\jboss-logging-3.4.1.Final.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\classmate\1.5.1\classmate-1.5.1.jar;C:\Users\Yonat\.m2\repository\org\pdfsam\eventstudio\5.0.0\eventstudio-5.0.0.jar;C:\Users\Yonat\.m2\repository\org\pdfsam\pdfsam-injector\5.0.0\pdfsam-injector-5.0.0.jar;C:\Users\Yonat\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.21.1\jackson-databind-2.21.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.21\jackson-annotations-2.21.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.21.1\jackson-core-2.21.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.21.1\jackson-datatype-jsr310-2.21.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.21.1\jackson-datatype-jdk8-2.21.1.jar;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-test\target\classes;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-swing\25.0.2\javafx-swing-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-swing\25.0.2\javafx-swing-25.0.2-win.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-graphics\25.0.2\javafx-graphics-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-graphics\25.0.2\javafx-graphics-25.0.2-win.jar;C:\Users\Yonat\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-commons\3.0.1\sejda-commons-3.0.1.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-tests\6.0.0.M2\sejda-tests-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\hamcrest\hamcrest\3.0\hamcrest-3.0.jar;C:\Users\Yonat\.m2\repository\com\github\romankh3\image-comparison\4.4.0\image-comparison-4.4.0.jar;C:\Users\Yonat\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.14.3\junit-jupiter-engine-5.14.3.jar;C:\Users\Yonat\.m2\repository\org\junit\platform\junit-platform-engine\1.14.3\junit-platform-engine-1.14.3.jar;C:\Users\Yonat\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\Yonat\.m2\repository\org\junit\platform\junit-platform-commons\1.14.3\junit-platform-commons-1.14.3.jar;C:\Users\Yonat\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.14.3\junit-jupiter-api-5.14.3.jar;C:\Users\Yonat\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\Yonat\.m2\repository\org\mockito\mockito-core\5.22.0\mockito-core-5.22.0.jar;C:\Users\Yonat\.m2\repository\net\bytebuddy\byte-buddy\1.17.7\byte-buddy-1.17.7.jar;C:\Users\Yonat\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.7\byte-buddy-agent-1.17.7.jar;C:\Users\Yonat\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\Yonat\.m2\repository\org\assertj\assertj-core\3.27.7\assertj-core-3.27.7.jar;C:\Users\Yonat\.m2\repository\org\hamcrest\hamcrest-core\3.0\hamcrest-core-3.0.jar;C:\Users\Yonat\.m2\repository\org\junit-pioneer\junit-pioneer\2.3.0\junit-pioneer-2.3.0.jar;C:\Users\Yonat\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.14.3\junit-jupiter-params-5.14.3.jar;C:\Users\Yonat\.m2\repository\org\junit\platform\junit-platform-launcher\1.14.3\junit-platform-launcher-1.14.3.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5\1.4.1\archunit-junit5-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5-api\1.4.1\archunit-junit5-api-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit\1.4.1\archunit-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5-engine\1.4.1\archunit-junit5-engine-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5-engine-api\1.4.1\archunit-junit5-engine-api-1.4.1.jar;C:\Users\Yonat\.m2\repository\org\tinylog\slf4j-tinylog\2.7.0\slf4j-tinylog-2.7.0.jar;C:\Users\Yonat\.m2\repository\org\tinylog\tinylog-api\2.7.0\tinylog-api-2.7.0.jar;C:\Users\Yonat\.m2\repository\org\tinylog\tinylog-impl\2.7.0\tinylog-impl-2.7.0.jar;C:\Users\Yonat\.m2\repository\org\awaitility\awaitility\4.3.0\awaitility-4.3.0.jar;"/>
+    <property name="sun.awt.enableExtraMouseButtons" value="true"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="user.variant" value=""/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Africa/Addis_Ababa"/>
+    <property name="os.name" value="Windows 10"/>
+    <property name="java.vm.specification.version" value="25"/>
+    <property name="javafx.version" value="25.0.2"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="US"/>
+    <property name="sun.boot.library.path" value="C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin"/>
+    <property name="sun.java.command" value="C:\Users\Yonat\AppData\Local\Temp\surefire18270064950027362495\surefirebooter-20261226151653557_38.jar C:\Users\Yonat\AppData\Local\Temp\surefire18270064950027362495 2026-12-26T15-10-00_906-jvmRun1 surefire-20261226151653557_36tmp surefire_5-20261226151653557_37tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-service\target\test-classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-service\target\classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-core\target\classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-i18n\target\classes;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-base\25.0.2\javafx-base-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-base\25.0.2\javafx-base-25.0.2-win.jar;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-model\target\classes;C:\Users\Yonat\.m2\repository\org\sejda\sejda-conversion\6.0.0.M2\sejda-conversion-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-controls\25.0.2\javafx-controls-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-controls\25.0.2\javafx-controls-25.0.2-win.jar;C:\Users\Yonat\.m2\repository\org\kordamp\ikonli\ikonli-unicons-pack\12.4.0\ikonli-unicons-pack-12.4.0.jar;C:\Users\Yonat\.m2\repository\org\kordamp\ikonli\ikonli-core\12.4.0\ikonli-core-12.4.0.jar;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-persistence\target\classes;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-themes\target\classes;C:\Users\Yonat\.m2\repository\org\sejda\sejda-model\6.0.0.M2\sejda-model-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\apache\commons\commons-lang3\3.20.0\commons-lang3-3.20.0.jar;C:\Users\Yonat\.m2\repository\commons-io\commons-io\2.21.0\commons-io-2.21.0.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-io\5.0.0.M1\sejda-io-5.0.0.M1.jar;C:\Users\Yonat\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-core\6.0.0.M2\sejda-core-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\com\ibm\icu\icu4j\78.3\icu4j-78.3.jar;C:\Users\Yonat\.m2\repository\org\glassfish\jakarta.el\4.0.2\jakarta.el-4.0.2.jar;C:\Users\Yonat\.m2\repository\jakarta\el\jakarta.el-api\4.0.0\jakarta.el-api-4.0.0.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-sambox\6.0.0.M2\sejda-sambox-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-fonts\6.0.0.M2\sejda-fonts-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\sejda\sambox\4.0.0.M3\sambox-4.0.0.M3.jar;C:\Users\Yonat\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.17\jcl-over-slf4j-2.0.17.jar;C:\Users\Yonat\.m2\repository\org\apache\pdfbox\fontbox\2.0.35\fontbox-2.0.35.jar;C:\Users\Yonat\.m2\repository\org\apache\pdfbox\xmpbox\3.0.7\xmpbox-3.0.7.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-image-writers\6.0.0.M2\sejda-image-writers-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-core\3.13.1\imageio-core-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\common\common-lang\3.13.1\common-lang-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\common\common-io\3.13.1\common-io-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\common\common-image\3.13.1\common-image-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-metadata\3.13.1\imageio-metadata-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-tiff\3.13.1\imageio-tiff-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\twelvemonkeys\imageio\imageio-jpeg\3.13.1\imageio-jpeg-3.13.1.jar;C:\Users\Yonat\.m2\repository\com\drewnoakes\metadata-extractor\2.19.0\metadata-extractor-2.19.0.jar;C:\Users\Yonat\.m2\repository\com\adobe\xmp\xmpcore\6.1.11\xmpcore-6.1.11.jar;C:\Users\Yonat\.m2\repository\net\coobird\thumbnailator\0.4.21\thumbnailator-0.4.21.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.83\bcprov-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcmail-jdk18on\1.83\bcmail-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcpkix-jdk18on\1.83\bcpkix-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\bouncycastle\bcutil-jdk18on\1.83\bcutil-jdk18on-1.83.jar;C:\Users\Yonat\.m2\repository\org\hibernate\validator\hibernate-validator\7.0.5.Final\hibernate-validator-7.0.5.Final.jar;C:\Users\Yonat\.m2\repository\org\jboss\logging\jboss-logging\3.4.1.Final\jboss-logging-3.4.1.Final.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\classmate\1.5.1\classmate-1.5.1.jar;C:\Users\Yonat\.m2\repository\org\pdfsam\eventstudio\5.0.0\eventstudio-5.0.0.jar;C:\Users\Yonat\.m2\repository\org\pdfsam\pdfsam-injector\5.0.0\pdfsam-injector-5.0.0.jar;C:\Users\Yonat\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.21.1\jackson-databind-2.21.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.21\jackson-annotations-2.21.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.21.1\jackson-core-2.21.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.21.1\jackson-datatype-jsr310-2.21.1.jar;C:\Users\Yonat\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.21.1\jackson-datatype-jdk8-2.21.1.jar;C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-test\target\classes;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-swing\25.0.2\javafx-swing-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-swing\25.0.2\javafx-swing-25.0.2-win.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-graphics\25.0.2\javafx-graphics-25.0.2.jar;C:\Users\Yonat\.m2\repository\org\openjfx\javafx-graphics\25.0.2\javafx-graphics-25.0.2-win.jar;C:\Users\Yonat\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-commons\3.0.1\sejda-commons-3.0.1.jar;C:\Users\Yonat\.m2\repository\org\sejda\sejda-tests\6.0.0.M2\sejda-tests-6.0.0.M2.jar;C:\Users\Yonat\.m2\repository\org\hamcrest\hamcrest\3.0\hamcrest-3.0.jar;C:\Users\Yonat\.m2\repository\com\github\romankh3\image-comparison\4.4.0\image-comparison-4.4.0.jar;C:\Users\Yonat\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.14.3\junit-jupiter-engine-5.14.3.jar;C:\Users\Yonat\.m2\repository\org\junit\platform\junit-platform-engine\1.14.3\junit-platform-engine-1.14.3.jar;C:\Users\Yonat\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\Yonat\.m2\repository\org\junit\platform\junit-platform-commons\1.14.3\junit-platform-commons-1.14.3.jar;C:\Users\Yonat\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.14.3\junit-jupiter-api-5.14.3.jar;C:\Users\Yonat\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\Yonat\.m2\repository\org\mockito\mockito-core\5.22.0\mockito-core-5.22.0.jar;C:\Users\Yonat\.m2\repository\net\bytebuddy\byte-buddy\1.17.7\byte-buddy-1.17.7.jar;C:\Users\Yonat\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.7\byte-buddy-agent-1.17.7.jar;C:\Users\Yonat\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\Yonat\.m2\repository\org\assertj\assertj-core\3.27.7\assertj-core-3.27.7.jar;C:\Users\Yonat\.m2\repository\org\hamcrest\hamcrest-core\3.0\hamcrest-core-3.0.jar;C:\Users\Yonat\.m2\repository\org\junit-pioneer\junit-pioneer\2.3.0\junit-pioneer-2.3.0.jar;C:\Users\Yonat\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.14.3\junit-jupiter-params-5.14.3.jar;C:\Users\Yonat\.m2\repository\org\junit\platform\junit-platform-launcher\1.14.3\junit-platform-launcher-1.14.3.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5\1.4.1\archunit-junit5-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5-api\1.4.1\archunit-junit5-api-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit\1.4.1\archunit-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5-engine\1.4.1\archunit-junit5-engine-1.4.1.jar;C:\Users\Yonat\.m2\repository\com\tngtech\archunit\archunit-junit5-engine-api\1.4.1\archunit-junit5-engine-api-1.4.1.jar;C:\Users\Yonat\.m2\repository\org\tinylog\slf4j-tinylog\2.7.0\slf4j-tinylog-2.7.0.jar;C:\Users\Yonat\.m2\repository\org\tinylog\tinylog-api\2.7.0\tinylog-api-2.7.0.jar;C:\Users\Yonat\.m2\repository\org\tinylog\tinylog-impl\2.7.0\tinylog-impl-2.7.0.jar;C:\Users\Yonat\.m2\repository\org\awaitility\awaitility\4.3.0\awaitility-4.3.0.jar;"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="C:\Users\Yonat"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot"/>
+    <property name="file.separator" value="\"/>
+    <property name="basedir" value="C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-service"/>
+    <property name="java.vm.compressedOopsMode" value="32-bit"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="surefire.real.class.path" value="C:\Users\Yonat\AppData\Local\Temp\surefire18270064950027362495\surefirebooter-20261226151653557_38.jar"/>
+    <property name="user.script" value=""/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="25.0.5.1+2-LTS"/>
+    <property name="user.name" value="Yonat"/>
+    <property name="stdout.encoding" value="Cp1252"/>
+    <property name="path.separator" value=";"/>
+    <property name="os.version" value="10.0"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-25.0.5.1+2"/>
+    <property name="localRepository" value="C:\Users\Yonat\.m2\repository"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="C:\Users\Yonat\AppData\Local\Temp\"/>
+    <property name="java.version" value="25.0.5.1"/>
+    <property name="user.dir" value="C:\Users\Yonat\Desktop\Software metrics\pdfsam\pdfsam-service"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="sun.os.patch.level" value=""/>
+    <property name="native.encoding" value="Cp1252"/>
+    <property name="java.library.path" value="C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:/Users/Yonat/.gemini/antigravity/bin;C:\Users\Yonat\AppData\Roaming\Antigravity\bin;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin;C:\Program Files (x86)\Common Files\Intel\Shared Libraries\redist\intel64\compiler;C:\Program Files\Python313\Scripts\;C:\Program Files\Python313\;C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\\bin;C:\apache-maven\bin;C:\Program Files\Python314\Scripts\;C:\Program Files\Python314\;C:\Program Files\Eclipse Adoptium\jre-25.0.3.9-hotspot\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Program Files\Microsoft VS Code\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\dotnet\;C:\Users\Yonat\AppData\Local\nvm;C:\nvm4w\nodejs;C:\Program Files\Go\bin;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Program Files\Microsoft VS Code\bin\copilot-shim;C:\Program Files\WSL\;C:\Program Files\GitHub CLI\;C:\ProgramData\chocolatey\bin;C:\Users\Yonat\scoop\shims;C:\Users\Yonat\AppData\Local\Microsoft\WindowsApps;C:\Program Files\JetBrains\IntelliJ IDEA 2026.1.2\bin;C:\Users\Yonat\AppData\Local\nvm;C:\nvm4w\nodejs;C:\Users\Yonat\AppData\Local\Programs\Antigravity\bin;C:\Users\Yonat\go\bin;C:\Users\Yonat\AppData\Local\Programs\Antigravity IDE\bin;C:\Users\Yonat\AppData\Local\Programs\Devin\bin;C:\Flutter\flutter\bin;."/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="Cp1252"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="25.0.5.1+2-LTS"/>
+    <property name="stdin.encoding" value="Cp1252"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="69.0"/>
+  </properties>
+  <testcase name="invalidPdf(Path)" classname="org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest" time="0.173">
+    <system-out><![CDATA[Initializing JavaFX thread
+JavaFX initialized
+15:17:10.242 [main] INFO org.pdfsam.service.pdf.DefaultPdfLoadService::load - PDFsamTest.pdf loaded
+]]></system-out>
+    <system-err><![CDATA[Dec 26, 2026 3:17:09 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @7f0d96f2'
+15:17:10.242 [main] ERROR org.pdfsam.service.pdf.DefaultPdfLoadService::load - An error occurred loading the document 'PDFsamTest.pdf': java.io.IOException: Expected line but was end of file
+	at org.sejda.commons.util.RequireUtils.requireIOCondition(RequireUtils.java:77)
+	at org.sejda.sambox.input.SourceReader.readLine(SourceReader.java:287)
+	at org.sejda.sambox.input.PDFParser.readHeader(PDFParser.java:172)
+	at org.sejda.sambox.input.PDFParser.doParse(PDFParser.java:147)
+	at org.sejda.sambox.input.PDFParser.parse(PDFParser.java:120)
+	at org.sejda.sambox.input.PDFParser.parse(PDFParser.java:85)
+	at org.pdfsam.service.pdf.DefaultPdfLoadService.load(DefaultPdfLoadService.java:80)
+	at org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest.invalidPdf(SAMBoxPdfLoadServiceTest.java:77)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:786)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:514)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$4(TestMethodTestDescriptor.java:221)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:217)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:159)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:157)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:230)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:204)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:172)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:101)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:64)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:150)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:63)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:109)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:91)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+]]></system-err>
+  </testcase>
+  <testcase name="invalidate(Path)" classname="org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest" time="0.109"/>
+  <testcase name="encWithPwd(Path)" classname="org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest" time="0.749">
+    <system-out><![CDATA[15:17:11.157 [main] INFO org.pdfsam.service.pdf.DefaultPdfLoadService::load - PDFsamTest.pdf loaded
+]]></system-out>
+  </testcase>
+  <testcase name="load(Path)" classname="org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest" time="0.116">
+    <system-out><![CDATA[15:17:11.275 [main] INFO org.pdfsam.service.pdf.DefaultPdfLoadService::load - PDFsamTest.pdf loaded
+]]></system-out>
+  </testcase>
+  <testcase name="encNoPwd(Path)" classname="org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest" time="0.123">
+    <system-out><![CDATA[15:17:11.402 [main] INFO org.pdfsam.service.pdf.DefaultPdfLoadService::load - PDFsamTest.pdf loaded
+ENCRYPTED
+]]></system-out>
+    <system-err><![CDATA[15:17:11.402 [main] WARN org.pdfsam.service.pdf.DefaultPdfLoadService::load - User password required for 'PDFsamTest.pdf': org.sejda.sambox.pdmodel.encryption.InvalidPasswordException: Cannot decrypt PDF, the password is incorrect
+	at org.sejda.sambox.pdmodel.encryption.StandardSecurityHandler.prepareForDecryption(StandardSecurityHandler.java:232)
+	at org.sejda.sambox.input.PDFParser.doParse(PDFParser.java:159)
+	at org.sejda.sambox.input.PDFParser.parse(PDFParser.java:120)
+	at org.sejda.sambox.input.PDFParser.parse(PDFParser.java:85)
+	at org.pdfsam.service.pdf.DefaultPdfLoadService.load(DefaultPdfLoadService.java:80)
+	at org.pdfsam.service.pdf.SAMBoxPdfLoadServiceTest.encNoPwd(SAMBoxPdfLoadServiceTest.java:93)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:786)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:514)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$4(TestMethodTestDescriptor.java:221)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:217)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:159)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:157)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:161)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:147)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:145)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:101)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:230)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:204)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:172)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:101)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:64)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:150)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:63)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:109)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:91)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithoutCancellationToken(LauncherAdapter.java:60)
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:52)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+]]></system-err>
+  </testcase>
+</testsuite>

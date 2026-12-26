@@ -93,10 +93,10 @@ const METRIC_INTERPRETATIONS = {
   M01: { why: "Tracks code size and normalizes defect, clone, and cost metrics.", how: "Counted production Java lines with cloc 2.12 (no tests, blanks, or comments).", meaning: "Grew by 453 lines (+2.9%) to 16,099 (15,449 app-only). Growth is steady and manageable." },
   M02: { why: "Counts decision paths to spot hard-to-test methods (target: 10 or less).", how: "Parsed all 1,423 methods and constructors using JavaParser AST.", meaning: "Average is 1.37 (Good). Only a few methods exceed 10, led by SelectionTable (19)." },
   M03: { why: "Estimates code size, effort, and bugs from raw code tokens.", how: "Global Halstead count over all production Java tokens.", meaning: "Volume rose 3.8% to 1.60M bits. High predicted bugs (1,481) reflect a known limit of Halstead on large Java apps." },
-  M04: { why: "Summarizes how easy the codebase is to read and maintain.", how: "Visual Studio 0 to 100 Maintainability Index using average method CC.", meaning: "Score is 47.57 (Warning). Large UI classes like SelectionTable (5.36) pull down the average." },
+  M04: { why: "Summarizes how easy the codebase is to read and maintain.", how: "Visual Studio 0 to 100 Maintainability Index using average method CC.", meaning: "Score is 47.57 (Good on Microsoft VS 20/10 thresholds). Outliers need work: SelectionTable (5.36, Low), PreferenceConfig (15.06), and SingleSelectionPane (16.05)." },
   M05: { why: "Measures user-visible features regardless of programming language.", how: "Manual IFPUG 4.x feature count checked against ISBSG benchmarks.", meaning: "Rose from 235.62 to 244.11 AFP (+3.6%), matching new v6.0.0 features like folder drop and signed installers." },
   M06: { why: "Shows how much logic is packed inside each class.", how: "Summed Cyclomatic Complexity across every method in a class.", meaning: "Average is 5.25 (Good). SelectionTable (80) is the main class to simplify." },
-  M07: { why: "Deep inheritance trees are harder to understand and change.", how: "Measured longest parent chain to Object, including JavaFX classes.", meaning: "Max depth is 10 (At Risk). Seven of those levels come from standard JavaFX controls, not project code." },
+  M07: { why: "Deep inheritance trees are harder to understand and change.", how: "Measured longest parent chain to Object across all types, including nested classes and JavaFX.", meaning: "Max depth is 11 (MoveUpButton and MoveDownButton in SelectionTableToolbar; top-level max is 10). Seven levels come from JavaFX controls." },
   M08: { why: "Wide inheritance trees increase regression risk when changing base classes.", how: "Counted direct project subclasses per class or interface.", meaning: "Average is 0.19 (Good). The codebase stays flat and prefers composition." },
   M09: { why: "High coupling means changes ripple across many classes.", how: "Counted distinct classes each class references via AST.", meaning: "Internal average is 3.17 (Good; 8.77 including libraries). Coupling centers in PdfsamApp (31) and SelectionTable (28)." },
   M10: { why: "Large call sets make classes harder to test and debug.", how: "Counted a class's own methods plus unique external calls.", meaning: "Average is 16.47 (Good). UI coordinators carry the highest values, led by SelectionTable (242)." },
@@ -104,19 +104,19 @@ const METRIC_INTERPRETATIONS = {
   M12: { why: "Tracks reported bugs per 1,000 lines of code.", how: "Closed GitHub bug issues up to the release date divided by KSLOC.", meaning: "2.86 bugs/KSLOC (Warning), slightly lower due to code growth. All 46 closed bug labels are from 2018 or earlier." },
   M13: { why: "Shows how quickly reported bugs get fixed.", how: "Average and median days from issue open to close (46 bugs).", meaning: "Mean is 38.76 days (At Risk) due to old outliers, but the median fix takes under 1 day (0.99d)." },
   M14: { why: "Shows what share of tracked defects have been closed.", how: "Closed bug issues divided by total bug issues at release.", meaning: "95.83% (46 of 48). Marked Informational because public GitHub issues do not capture private QA bugs." },
-  M15: { why: "Shows how much code automated tests actually run.", how: "JaCoCo 0.8.16 line and branch reports across 17 modules.", meaning: "75.28% line / 65.57% branch (Warning, close to 80%). Core and GUI modules exceed 80%; 7 tool modules trail." },
-  M16: { why: "Shows how reliably the automated test suite passes.", how: "Maven Surefire XML results from a native Windows run matching CI.", meaning: "100% passed (918 of 918 across 226 suites; Good). Earlier failures were caused by a headless library mismatch." },
+  M15: { why: "Shows how much code automated tests actually run.", how: "JaCoCo 0.8.16 line and branch reports across 17 modules (archived XMLs included).", meaning: "v6.0.0 is 75.28% line / 65.57% branch (Warning, close to 80%). Change from v5.4.5 is not comparable (headless vs native Windows). Lowest module: pdfsam-basic (28.0%)." },
+  M16: { why: "Shows how reliably the automated test suite passes.", how: "Maven Surefire XML results from a native Windows run matching CI (archived XMLs included).", meaning: "v6.0.0 is 100% passed (918 of 918 across 226 suites; Good). Change from headless v5.4.5 is not comparable." },
   M17: { why: "Duplicate code increases maintenance work and bug risk.", how: "Detected exact repeated 8-line blocks across Java files.", meaning: "3.34% duplication (Warning, just above 3%). 526 repeated lines appear across 29 files." },
   M18: { why: "Tracks how often requirements change during a release.", how: "Checked GitHub enhancement-labeled issues in each release window.", meaning: "Not Available: the project stopped using the enhancement label after October 2017." },
   M19: { why: "Shows how stable requirements stayed (100% minus volatility).", how: "Derived directly from M18 enhancement-labeled issues.", meaning: "Not Available because enhancement labels stopped in 2017." },
-  M20: { why: "Measures how many requested features were completed.", how: "Closed enhancement issues divided by total enhancement issues.", meaning: "96.88% (62 of 64; Good) across the historical backlog before labels stopped." },
+  M20: { why: "Measures how many requested features were completed.", how: "Closed enhancement issues divided by total enhancement issues.", meaning: "96.88% (62 of 64; Informational). Based only on the old backlog before enhancement labels stopped in 2017." },
   M21: { why: "Tracks typical time to complete a feature request.", how: "Average and median days from opening to closing (62 items).", meaning: "Average is 161.11 days due to long-deferred items, while the median is only 7.21 days." },
   M22: { why: "Checks whether commits are small and focused or widespread.", how: "Average files touched per commit across 34 commits per release.", meaning: "Rose from 9.00 to 15.15 files/commit because of installer, Compress enum, and translation updates." },
-  M23: { why: "Links code changes to tickets for easier debugging and audits.", how: "Share of the latest 200 commits referencing an issue number.", meaning: "Dropped to 7.50% (At Risk, target 80%). Only 1 of 26 human commits in v6.0.0 linked an issue." },
-  M24: { why: "Tracks how fast proposed code changes get reviewed and merged.", how: "Days from PR creation to merge up to v6.0.0, split by human vs bot.", meaning: "9.94 days overall (34 PRs). The 5 human code PRs averaged 7.69 days (median 7.15d)." },
+  M23: { why: "Links code changes to tickets for easier debugging and audits.", how: "Share of commits in each non-overlapping release window referencing an issue number.", meaning: "8.82% (3/34) in v5.4.0..v5.4.5 and 2.94% (1/34) in v5.4.5..v6.0.0 (At Risk, target 80%)." },
+  M24: { why: "Tracks how fast proposed code changes get reviewed and merged.", how: "Paginated fetch of all 224 closed PRs (124 merged); measures PRs merged inside each release window.", meaning: "v5.4.5 window: 6.53d (n=13). v6.0.0 window: 1.27d (n=1, bot PR #819). Cumulative <= v6.0.0: 14.04d (n=116); 23 non-bot PRs averaged 44.77d (median 4.86d)." },
   M25: { why: "Estimates effort and cost to rebuild the app or add the update.", how: "Basic COCOMO I Organic Mode at $6,800 per person-month.", meaning: "Full rebuild: 44.40 PM ($301,897). Update delta: 1.07 PM ($7,271 earned value)." },
   M26: { why: "Compares actual release days with the COCOMO estimate.", how: "Actual calendar days minus estimated schedule days.", meaning: "Finished 15.2 days ahead of the 78.1-day estimate (illustrative only for small open-source updates)." },
-  M27: { why: "Checks if work delivered matches estimated cost.", how: "Earned Value ($7,271) minus Actual Cost across three effort scenarios.", meaning: "Commit-day proxy gives +$4,798; 50% time gives +$245; 100% full-time ceiling gives -$6,780." },
+  M27: { why: "Checks if work delivered matches estimated cost.", how: "Earned Value ($7,271) minus Actual Cost across three effort scenarios.", meaning: "Commit-day proxy: +$4,798 (CPI 2.94). 50% time: +$245 (CPI 1.03). 100% full-time ceiling: -$6,780 (CPI 0.52)." },
 };
 
 const PIPELINE_STEPS = [
@@ -142,8 +142,8 @@ const AUDIT_CORRECTIONS = [
   { area: "Tests & Coverage (M15, M16)", before: "90.16% pass rate, 53.42% coverage", after: "100% pass (918/918), 75.28% coverage", fix: "Headless Monocle 21 conflicted with JavaFX 25. Re-ran on Windows matching CI." },
   { area: "Java Parsing", before: "361 types; missed records & methods", after: "371 top-level / 411 total (48 records)", fix: "Replaced regex scanner with JavaParser AST." },
   { area: "Function Points (M05)", before: "2,958 FP (about 196 PM)", after: "244.11 AFP (about 16.17 PM)", fix: "ISBSG check caught a 10x overcount; replaced with manual IFPUG count." },
-  { area: "Halstead & DIT (M03, M07)", before: "V = 357K; max DIT = 5", after: "V = 1.60M; max DIT = 10", fix: "Counted tokens globally and added real JavaFX inheritance depths." },
-  { area: "Bugs & PRs (M12, M24)", before: "47 bugs; 14 PRs (some post-release)", after: "46 bugs; 34 PRs (5 human)", fix: "Applied strict 2026-03-30 cutoff and separated bot PRs." },
+  { area: "Halstead & DIT (M03, M07)", before: "V = 357K; max DIT = 5", after: "V = 1.60M; max DIT = 11 (10 top-level)", fix: "Counted tokens globally, included nested classes (MoveUpButton), and added JavaFX depths." },
+  { area: "Bugs & PRs (M12, M24)", before: "100-PR cap (9.94d, n=34); 47 bugs", after: "224 closed PRs paginated; 46 bugs <= v6.0.0", fix: "Added pagination, reported release windows (6.53d n=13 / 1.27d n=1), and separated 23 non-bot PRs." },
   { area: "Enhancements (M18, M19)", before: "0% / 100% shown as Good", after: "Not Available (N/A)", fix: "Enhancement label was unused after October 2017." },
 ];
 
@@ -279,8 +279,10 @@ function fmtMetricValue(val, unit = "") {
   return fmt(val);
 }
 
-function fmtDelta(delta, unit = "") {
-  if (!delta || delta.abs === null || delta.abs === undefined) return "N/A";
+function fmtDelta(delta, unit = "", mid = "") {
+  if (!delta || delta.abs === null || delta.abs === undefined) {
+    return (mid === "M15" || mid === "M16") ? "Not comparable" : "N/A";
+  }
   const sign = delta.abs > 0 ? "+" : "";
   if (unit === "USD") {
     const absStr = Math.abs(delta.abs).toLocaleString(undefined, { maximumFractionDigits: 0 });
@@ -432,9 +434,9 @@ function renderOverview(data) {
 
   const highlights = [
     `<strong>Code changes:</strong> ${git.delta.commits} commits, ${git.delta.files_changed} files touched, ${fmt(dv2.added_loc)} net Java lines added.`,
-    `<strong>Bugs &amp; PRs:</strong> ${gh.issues.closed_bugs} closed bugs and ${gh.review_efficiency.merged_prs_sampled} merged PRs up to ${v2} (${gh.review_efficiency.pr_human_code_n} human, ${gh.review_efficiency.pr_bot_n} bot).`,
-    `<strong>Traceability:</strong> ${fmt(git.traceability.recent_200_traceability_pct)}% of the last 200 commits link an issue ID.`,
-    `<strong>Tests &amp; coverage:</strong> ${mv.tests_passed}/${mv.tests_executed} passed (100%); ${mv.line_coverage_pct}% line and ${mv.branch_coverage_pct}% branch coverage.`,
+    `<strong>Bugs &amp; PRs:</strong> ${gh.issues.closed_bugs} closed bugs up to ${v2}; ${gh.review_efficiency.merged_prs_v2_window_n} PR merged in v6.0.0 window (${gh.review_efficiency.merged_prs_sampled} cumulative, ${gh.review_efficiency.pr_non_bot_n} non-bot).`,
+    `<strong>Traceability:</strong> ${fmt(git.delta.delta_traceability_pct)}% (${git.delta.traced_all}/${git.delta.commits}) in v5.4.5..v6.0.0 vs ${fmt(git.delta_v1.delta_traceability_pct)}% (${git.delta_v1.traced_all}/${git.delta_v1.commits}) in v5.4.0..v5.4.5.`,
+    `<strong>Tests &amp; coverage:</strong> ${mv.tests_passed}/${mv.tests_executed} passed (100%); ${mv.line_coverage_pct}% line and ${mv.branch_coverage_pct}% branch (not directly comparable to headless ${v1}).`,
   ];
   document.getElementById("highlightsBox").innerHTML = `<ul>${highlights.map(h => `<li>${h}</li>`).join("")}</ul>`;
 
@@ -596,7 +598,7 @@ function renderMetricsTable(data) {
         <td><code>${m.goal}/${m.question}</code></td>
         <td class="num">${fmtMetricValue(m.v1, m.unit)}</td>
         <td class="num"><strong>${fmtMetricValue(m.v2, m.unit)}</strong></td>
-        <td class="num">${fmtDelta(m.delta, m.unit)}</td>
+        <td class="num">${fmtDelta(m.delta, m.unit, m.id)}</td>
         <td>${m.benchmark}</td>
         <td><span class="badge badge-${m.status}">${statusLabel(m.status)}</span></td>
         <td><button type="button" class="expand-btn" data-mid="${m.id}">${isOpen ? "Hide" : "Interpret"}</button></td>
