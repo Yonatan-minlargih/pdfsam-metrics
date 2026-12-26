@@ -1,32 +1,21 @@
 """
 Basic COCOMO I (Boehm, 1981) — Organic Mode Effort, Schedule & Cost Variance Estimator.
 
-Why Basic COCOMO I (Organic Mode)?
-  - PDFsam Basic (16.099 KSLOC, standalone Java/JavaFX desktop application) matches
-    Boehm's Organic mode criteria: small/familiar team, well-understood domain, stable
-    development environment, no tight real-time or embedded hardware constraints, and
-    size well below 50 KSLOC.
-  - Formulas (Boehm, 1981):
-      Effort (PM)   = a * (KSLOC)^b          where a = 2.4, b = 1.05
-      Schedule (mo) = c * (Effort_PM)^d      where c = 2.5, d = 0.38
-      Avg. Staff    = Effort_PM / Schedule_mo
-  - For comparison, Semi-Detached (a=3.0, b=1.12, c=2.5, d=0.35) and Embedded
-    (a=3.6, b=1.20, c=2.5, d=0.32) full-rebuild estimates are also returned.
-
-Cost Variance (Earned Value, CV = EV - AC):
-  - Open-source repositories do not disclose private payroll or invoices. We transparently
-    model Earned Value (EV = planned delta PM * benchmark loaded monthly rate) and Estimated
-    Actual Cost (AC = observed active human dev days / 22 workdays * benchmark rate), using
-    the Italy senior Java developer loaded employer cost benchmark of $6,800 USD/person-month
-    (~EUR 55,000 RAL + INPS/INAIL/TFR overhead for Sober Lemur S.r.l.).
-  - The 100% continuous calendar FTE ceiling is also reported for sensitivity context.
+Includes explicit methodological disclosures & sensitivity analysis per Course Ch. 7:
+  - Full-system rebuild estimates: Organic, Semi-Detached, Embedded modes.
+  - Release-delta estimates: net added LOC vs modified/replaced LOC vs raw churn,
+    reconciling `cloc` net delta vs `git diff --numstat` net delta.
+  - Cost Variance (EV - AC) sensitivity across 3 AC assumptions:
+      1. Active Git commit days / 22 (lower-bound proxy; excludes non-commit days)
+      2. 50% sustained allocation across release calendar days
+      3. 100% continuous calendar FTE ceiling (upper-bound)
+  - Basic COCOMO I limitations (greenfield waterfall model, 2–50+ KSLOC calibration).
 """
 
 from __future__ import annotations
 
 from typing import Dict, Any
 
-# Basic COCOMO I (1981) mode coefficients
 MODES: Dict[str, Dict[str, float]] = {
     "organic": {"a": 2.4, "b": 1.05, "c": 2.5, "d": 0.38},
     "semi_detached": {"a": 3.0, "b": 1.12, "c": 2.5, "d": 0.35},
@@ -58,13 +47,12 @@ def _compute_delta_release(
     active_human_days: int,
     human_contributors: int,
     rate_usd: float = DEFAULT_MONTHLY_RATE_USD,
+    cloc_net_delta: int | None = None,
 ) -> Dict[str, Any]:
-    """Compute Basic COCOMO I (Organic) release-delta effort, schedule variance, and cost variance."""
     net_added_loc = max(0, insertions - deletions)
     modified_loc = max(0, min(insertions, deletions))
     raw_churn_loc = max(0, insertions + deletions)
 
-    # Size input: net added production Java KSLOC (avoids double-counting replaced/deleted lines)
     delta_ksloc = max(net_added_loc / 1000.0, 0.05)
 
     m = MODES["organic"]
@@ -72,20 +60,28 @@ def _compute_delta_release(
     delta_tdev_mo = m["c"] * (delta_pm_raw ** m["d"])
     delta_planned_days = delta_tdev_mo * 30.44
 
-    # Schedule variance: Actual calendar days - Planned COCOMO I days (negative = ahead of schedule)
     actual_days = max(0.1, actual_calendar_days)
     sv_days = actual_days - delta_planned_days
     sv_pct = (sv_days / delta_planned_days) * 100.0 if delta_planned_days > 0 else 0.0
 
-    # Earned Value (EV = planned value of delivered delta) vs Estimated Actual Cost (AC)
+    # Sensitivity alternative using gross insertions (new + replaced lines)
+    gross_ksloc = max(insertions / 1000.0, 0.05)
+    gross_pm = m["a"] * (gross_ksloc ** m["b"])
+    gross_tdev_days = (m["c"] * (gross_pm ** m["d"])) * 30.44
+
+    # Earned Value (EV) vs 3 AC scenarios
     eff_active_days = max(1, active_human_days)
     eff_team = max(1, human_contributors)
     actual_effort_pm = eff_active_days / WORKDAYS_PER_MONTH
     calendar_fte_ceiling_pm = (actual_days / 30.44) * eff_team
+    half_fte_pm = calendar_fte_ceiling_pm * 0.5
 
     ev_usd = delta_pm_raw * rate_usd
     ac_est_usd = actual_effort_pm * rate_usd
-    cv_usd = ev_usd - ac_est_usd  # Earned Value convention: positive = favorable (under budget)
+    ac_half_usd = half_fte_pm * rate_usd
+    ac_ceiling_usd = calendar_fte_ceiling_pm * rate_usd
+
+    cv_usd = ev_usd - ac_est_usd
     cv_pct = (cv_usd / ev_usd) * 100.0 if ev_usd > 0 else 0.0
     cpi = ev_usd / ac_est_usd if ac_est_usd > 0 else 1.0
 
@@ -93,10 +89,15 @@ def _compute_delta_release(
         "java_insertions": insertions,
         "java_deletions": deletions,
         "added_loc": net_added_loc,
+        "cloc_net_delta": cloc_net_delta,
+        "git_vs_cloc_gap_loc": (net_added_loc - cloc_net_delta) if cloc_net_delta is not None else None,
         "modified_loc": modified_loc,
         "raw_java_churn_lines": raw_churn_loc,
         "delta_ksloc": round(delta_ksloc, 3),
         "effort_pm": round(delta_pm_raw, 2),
+        "gross_insertions_ksloc": round(gross_ksloc, 3),
+        "gross_insertions_effort_pm": round(gross_pm, 2),
+        "gross_insertions_tdev_days": round(gross_tdev_days, 1),
         "planned_schedule_months": round(delta_tdev_mo, 2),
         "planned_schedule_days": round(delta_planned_days, 1),
         "actual_calendar_days": round(actual_days, 1),
@@ -105,6 +106,7 @@ def _compute_delta_release(
         "active_human_days": eff_active_days,
         "human_contributors": eff_team,
         "actual_effort_pm_proxy": round(actual_effort_pm, 2),
+        "half_fte_pm": round(half_fte_pm, 2),
         "calendar_fte_ceiling_pm": round(calendar_fte_ceiling_pm, 2),
         "monthly_rate_usd": rate_usd,
         "planned_cost_ev_usd": round(ev_usd, 0),
@@ -112,7 +114,12 @@ def _compute_delta_release(
         "cost_variance_usd": round(cv_usd, 0),
         "cost_variance_pct": round(cv_pct, 1),
         "cpi": round(cpi, 2),
-        "fte_ceiling_cost_usd": round(calendar_fte_ceiling_pm * rate_usd, 0),
+        "half_fte_cost_usd": round(ac_half_usd, 0),
+        "half_fte_cv_usd": round(ev_usd - ac_half_usd, 0),
+        "half_fte_cpi": round(ev_usd / ac_half_usd, 2) if ac_half_usd > 0 else 1.0,
+        "fte_ceiling_cost_usd": round(ac_ceiling_usd, 0),
+        "fte_ceiling_cv_usd": round(ev_usd - ac_ceiling_usd, 0),
+        "fte_ceiling_cpi": round(ev_usd / ac_ceiling_usd, 2) if ac_ceiling_usd > 0 else 1.0,
     }
 
 
@@ -130,6 +137,7 @@ def compute_cocomo_and_variance(
 ) -> Dict[str, Any]:
     k2 = sloc_v2 / 1000.0
     k1 = sloc_v1 / 1000.0 if sloc_v1 > 0 else k2
+    cloc_net_delta = (sloc_v2 - sloc_v1) if sloc_v1 > 0 else None
 
     full_v1 = _basic_cocomo(k1, "organic", monthly_rate_usd)
     full_v2 = _basic_cocomo(k2, "organic", monthly_rate_usd)
@@ -143,6 +151,7 @@ def compute_cocomo_and_variance(
         active_human_days=active_human_days_v2,
         human_contributors=human_contributors_v2,
         rate_usd=monthly_rate_usd,
+        cloc_net_delta=cloc_net_delta,
     )
 
     delta_v1 = None
@@ -177,7 +186,6 @@ def compute_cocomo_and_variance(
         },
         "delta_v1": delta_v1,
         "delta_v2": delta_v2,
-        # Top-level summary fields for dashboard & report
         "delta_java_churn_lines": delta_v2["raw_java_churn_lines"],
         "delta_all_churn_lines": delta_all_churn_lines,
         "delta_ksloc": delta_v2["delta_ksloc"],
@@ -191,10 +199,15 @@ def compute_cocomo_and_variance(
         "planned_cost_ev_usd": delta_v2["planned_cost_ev_usd"],
         "actual_cost_est_ac_usd": delta_v2["actual_cost_est_ac_usd"],
         "delta_estimated_cost_usd": delta_v2["planned_cost_ev_usd"],
+        "limitations": [
+            "Basic COCOMO I (Boehm, 1981; Ch. 7 Slides 6, 14–16, 25) was calibrated on 63 greenfield waterfall projects (typically 2–50+ KSLOC). Applying it to a <1 KSLOC maintenance diff is illustrative, not predictive.",
+            "Omits 15 Intermediate COCOMO cost drivers, documentation/requirements, personnel turnover, security, and non-Java work (JDK/JavaFX 25 upgrade, GitHub Actions CI migration, MSI/MSIX Azure signing).",
+            "Git commit-active days (8 days) is a lower-bound AC proxy because design, debugging, review, and CI testing days without a pushed commit are invisible in Git history.",
+        ],
         "assumptions": [
             "Model: Basic COCOMO I Organic Mode (Boehm, 1981): Effort = 2.4 × KSLOC^1.05; Schedule = 2.5 × PM^0.38 months.",
-            f"Release delta size uses net added production Java code ({delta_v2['added_loc']} LOC = {delta_v2['delta_ksloc']} KSLOC in src/main/java/*.java), excluding .po translations, configs, and replaced/deleted lines.",
-            f"Cost benchmark: ${monthly_rate_usd:,.0f} USD/person-month (Italy loaded senior Java developer employer cost for Sober Lemur S.r.l., ~EUR 55,000 RAL + INPS/INAIL/TFR overhead).",
-            f"Cost Variance (CV = EV − AC) is a transparent model estimate because private OSS payroll is unavailable: EV = {delta_v2['effort_pm']} PM × ${monthly_rate_usd:,.0f} = ${delta_v2['planned_cost_ev_usd']:,.0f}; AC proxy = {delta_v2['active_human_days']} active dev days / 22 = {delta_v2['actual_effort_pm_proxy']} PM × ${monthly_rate_usd:,.0f} = ${delta_v2['actual_cost_est_ac_usd']:,.0f} (100% calendar FTE ceiling: {delta_v2['calendar_fte_ceiling_pm']} PM / ${delta_v2['fte_ceiling_cost_usd']:,.0f}).",
+            f"Release delta size: git diff --numstat net added src/main/java = {delta_v2['added_loc']} LOC ({delta_v2['delta_ksloc']} KSLOC; cloc net delta = {cloc_net_delta} LOC, gap = {delta_v2['git_vs_cloc_gap_loc']} lines due to comments/blank classification). Gross insertions = {delta_v2['java_insertions']} LOC ({delta_v2['gross_insertions_effort_pm']} PM), raw churn = {delta_v2['raw_java_churn_lines']} LOC.",
+            f"Cost benchmark: ${monthly_rate_usd:,.0f} USD/person-month (Italy loaded senior Java developer employer cost for Sober Lemur S.r.l.).",
+            f"EV − AC sensitivity (EV = ${delta_v2['planned_cost_ev_usd']:,.0f}): commit-day proxy ({delta_v2['active_human_days']}d = {delta_v2['actual_effort_pm_proxy']} PM) AC=${delta_v2['actual_cost_est_ac_usd']:,.0f}, CV=${delta_v2['cost_variance_usd']:,.0f} (CPI={delta_v2['cpi']}); 50% FTE ({delta_v2['half_fte_pm']} PM) AC=${delta_v2['half_fte_cost_usd']:,.0f}, CV=${delta_v2['half_fte_cv_usd']:,.0f} (CPI={delta_v2['half_fte_cpi']}); 100% FTE ceiling ({delta_v2['calendar_fte_ceiling_pm']} PM) AC=${delta_v2['fte_ceiling_cost_usd']:,.0f}, CV=${delta_v2['fte_ceiling_cv_usd']:,.0f} (CPI={delta_v2['fte_ceiling_cpi']}).",
         ],
     }

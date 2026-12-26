@@ -5,11 +5,11 @@
     "header": {
       "cloc_url": "github.com/AlDanial/cloc",
       "cloc_version": "2.12",
-      "elapsed_seconds": 11.9087741374969,
+      "elapsed_seconds": 15.1843559741974,
       "n_files": 782,
       "n_lines": 129513,
-      "files_per_second": 65.6658687931389,
-      "lines_per_second": 10875.4266815931
+      "files_per_second": 51.500373234719,
+      "lines_per_second": 8529.37063778537
     },
     "PO File": {
       "nFiles": 54,
@@ -142,11 +142,11 @@
     "header": {
       "cloc_url": "github.com/AlDanial/cloc",
       "cloc_version": "2.12",
-      "elapsed_seconds": 1.6372241973877,
+      "elapsed_seconds": 1.89954614639282,
       "n_files": 390,
       "n_lines": 28748,
-      "files_per_second": 238.208060094807,
-      "lines_per_second": 17558.9879784757
+      "files_per_second": 205.312200885773,
+      "lines_per_second": 15134.1414129852
     },
     "Java": {
       "nFiles": 390,
@@ -165,11 +165,11 @@
     "header": {
       "cloc_url": "github.com/AlDanial/cloc",
       "cloc_version": "2.12",
-      "elapsed_seconds": 1.15001797676086,
+      "elapsed_seconds": 1.29739284515381,
       "n_files": 229,
       "n_lines": 20469,
-      "files_per_second": 199.127322031087,
-      "lines_per_second": 17798.8522037307
+      "files_per_second": 176.507833271465,
+      "lines_per_second": 15777.0254988368
     },
     "Java": {
       "nFiles": 229,
@@ -183,5 +183,21 @@
       "code": 13473,
       "nFiles": 229
     }
+  },
+  "breakdown": {
+    "module_info": {
+      "nFiles": 19,
+      "blank": 50,
+      "comment": 352,
+      "code": 372
+    },
+    "pdfsam_test_main_helpers": {
+      "nFiles": 12,
+      "blank": 84,
+      "comment": 265,
+      "code": 278
+    },
+    "app_only_main_files": 359,
+    "app_only_main_sloc": 14996
   }
 }

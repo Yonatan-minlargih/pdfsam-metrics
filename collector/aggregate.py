@@ -1,8 +1,8 @@
 """
 Unified Metrics Aggregator (SEng5053 Software Metrics Project).
 Runs all tool wrappers across two Git tags (default: v5.4.5 vs v6.0.0) using clean
-temporary git worktrees, aggregates all 27 assignment metrics (zero empty metrics)
-+ GQM mapping + benchmark statuses + data-driven recommendations, and outputs:
+temporary git worktrees, aggregates all 27 assignment metrics + GQM mapping + benchmark
+statuses + data-driven recommendations, and outputs:
   - data/raw/*.json           (raw tool outputs for Deliverables #2)
   - data/aggregated_metrics.json
   - data/metrics_summary.csv
@@ -64,10 +64,10 @@ def _eval_status(val: float | None, good: float, warn: float, lower_is_better: b
     return "good" if val >= good else ("warn" if val >= warn else "risk")
 
 
-def _delta(v1: float | None, v2: float | None) -> Dict[str, Any]:
+def _delta(v1: float | None, v2: float | None, digits: int = 3) -> Dict[str, Any]:
     if v1 is None or v2 is None:
         return {"abs": None, "pct": None}
-    diff = round(v2 - v1, 3)
+    diff = round(v2 - v1, digits)
     pct = round((diff / abs(v1)) * 100.0, 1) if v1 != 0 else None
     return {"abs": diff, "pct": pct}
 
@@ -80,11 +80,11 @@ def _load_or_collect_maven(repo_path: Path, tag: str, raw_dir: Path, is_active: 
         return collect_maven_test_metrics(repo_path, tag, raw_dir)
     return {
         "tool": "maven-surefire / jacoco", "tag": tag, "surefire_suites": 0,
-        "modules_with_reports": [], "tests_total": 0, "tests_executed": 0,
+        "modules_with_reports": [], "failing_modules": [], "tests_total": 0, "tests_executed": 0,
         "tests_passed": 0, "tests_failures": 0, "tests_errors": 0, "tests_skipped": 0,
         "test_pass_rate_pct": None, "jacoco_reports_found": 0,
-        "line_coverage_pct": None, "branch_coverage_pct": None,
-        "note": f"Cached Maven report for {tag} not found.",
+        "line_coverage_pct": None, "branch_coverage_pct": None, "per_module": [],
+        "top_failure_causes": [], "note": f"Cached Maven report for {tag} not found.",
     }
 
 
@@ -100,7 +100,7 @@ def build_metrics_table(
 ) -> List[Dict[str, Any]]:
     b = cfg["benchmarks"]
 
-    def row(mid, category, goal, question, name, v1, v2, unit, tool, benchmark_label, status, note=""):
+    def row(mid, category, goal, question, name, v1, v2, unit, tool, benchmark_label, status, note="", digits=3):
         return {
             "id": mid,
             "category": category,
@@ -109,7 +109,7 @@ def build_metrics_table(
             "name": name,
             "v1": v1,
             "v2": v2,
-            "delta": _delta(v1 if isinstance(v1, (int, float)) else None, v2 if isinstance(v2, (int, float)) else None),
+            "delta": _delta(v1 if isinstance(v1, (int, float)) else None, v2 if isinstance(v2, (int, float)) else None, digits=digits),
             "unit": unit,
             "tool": tool,
             "benchmark": benchmark_label,
@@ -118,6 +118,7 @@ def build_metrics_table(
         }
 
     cx1, cx2 = j1["complexity"], j2["complexity"]
+    h1, h2 = cx1["halstead"], cx2["halstead"]
     ck1, ck2 = j1["ck_metrics"], j2["ck_metrics"]
     d1, d2 = j1["duplication"], j2["duplication"]
     q = gh_m["quality"]
@@ -129,47 +130,56 @@ def build_metrics_table(
     co_dv2 = co["delta_v2"]
     last_enh_date = gh_m.get("last_enhancement_label_date", "2017-10-22")
 
+    # Module test summary string
+    v2_fail_mods = mv2.get("failing_modules") or []
+    v2_fail_str = f"Failing: {', '.join(v2_fail_mods)}." if v2_fail_mods else "All executed modules passed 100%."
+
+    # M18/M19 status: mark 'na' when enhancement label is abandoned
+    enh_abandoned = rc.get("enhancement_label_abandoned", False)
+    m18_status = "na" if enh_abandoned else _eval_status(rc["requirements_volatility_pct"], 15, 30, True)
+    m19_status = "na" if enh_abandoned else _eval_status(rc["requirement_stability_pct"], 85, 70, False)
+
     return [
         # Size & Complexity (5)
-        row("M01", "Size & Complexity", "G1", "Q1.1", "Lines of Code (Production SLOC)", c1["main_sloc"], c2["main_sloc"], "SLOC", c2["tool"], ">= 3,000 req.", "good", "Excludes tests, .po translations, config, blank/comment lines."),
-        row("M02", "Size & Complexity", "G1", "Q1.1", "Cyclomatic Complexity (avg/method)", cx1["avg_cc_per_method"], cx2["avg_cc_per_method"], "CC/method", j2["tool"], f"<= {b['cyclomatic_complexity_avg_method']['good']} good / <= {b['cyclomatic_complexity_avg_method']['warn']} warn", _eval_status(cx2["avg_cc_per_method"], 5, 10, True), f"Max method CC in v2: {cx2['max_method_cc']}."),
-        row("M03", "Size & Complexity", "G1", "Q1.1", "Halstead Volume (total / avg)", cx1["halstead_total_volume"], cx2["halstead_total_volume"], "bits", j2["tool"], "Lower = simpler", "info", f"v2 avg diff: {cx2['halstead_avg_difficulty']}, est. bugs: {cx2['halstead_estimated_bugs']}."),
-        row("M04", "Size & Complexity", "G1", "Q1.2", "Maintainability Index (avg)", cx1["maintainability_index_avg"], cx2["maintainability_index_avg"], "0–100", j2["tool"], f">= {b['maintainability_index']['good']} good / >= {b['maintainability_index']['warn']} warn", _eval_status(cx2["maintainability_index_avg"], 65, 40, False), "Oman-Hagemeister normalized 0–100 scale."),
-        row("M05", "Size & Complexity", "G1", "Q1.2", "Function Points (Adjusted FP)", cx1["function_points"]["afp"], cx2["function_points"]["afp"], "FP", j2["tool"], "Size indicator", "info", cx2["function_points"]["note"]),
+        row("M01", "Size & Complexity", "G1", "Q1.1", "Lines of Code (Production SLOC)", c1["main_sloc"], c2["main_sloc"], "SLOC", c2["tool"], ">= 3,000 req.", "good", f"Excludes tests, .po translations, config, blanks/comments. App-only excl. {c2.get('module_info_sloc', 0)} module-info + {c2.get('pdfsam_test_main_sloc', 0)} pdfsam-test lines = {c2.get('app_only_main_sloc', c2['main_sloc'])}.", digits=0),
+        row("M02", "Size & Complexity", "G1", "Q1.1", "Cyclomatic Complexity (avg/callable)", cx1["avg_cc_per_method"], cx2["avg_cc_per_method"], "CC/method", j2["tool"], f"<= {b['cyclomatic_complexity_avg_method']['good']} good / <= {b['cyclomatic_complexity_avg_method']['warn']} warn", _eval_status(cx2["avg_cc_per_method"], 5, 10, True), f"AST count across {j2['total_callables']} methods & constructors (incl. package-private). Max callable CC in v2: {cx2['max_method_cc']} (McCabe threshold <= 10, Ch. 6 Slide 13).", digits=2),
+        row("M03", "Size & Complexity", "G1", "Q1.1", "Halstead Volume (whole-program)", h1["volume"], h2["volume"], "bits", j2["tool"], "Lower = simpler", "info", f"Whole-program tokens (Ch. 5 Slides 18-36): μ1={h2['n1']}, μ2={h2['n2']}, N1={h2['N1']}, N2={h2['N2']}, μ={h2['vocabulary']}, N={h2['length']}, N̂={h2['estimated_length']}, PR={h2['purity_ratio']}, D={h2['difficulty']}, E={h2['effort']:,.0f}, T={h2['programming_time_hours']}h, B=E^(2/3)/3000={h2['estimated_bugs']}.", digits=2),
+        row("M04", "Size & Complexity", "G1", "Q1.2", "Maintainability Index (avg, VS 0–100)", cx1["maintainability_index_avg"], cx2["maintainability_index_avg"], "0–100", j2["tool"], f">= {b['maintainability_index']['good']} good / >= {b['maintainability_index']['warn']} warn", _eval_status(cx2["maintainability_index_avg"], 65, 40, False), f"Uses avg method CC (not WMC sum). Classic Oman-Hagemeister (incl. comment ratio) avg: v1={cx1.get('maintainability_index_classic_avg')}, v2={cx2.get('maintainability_index_classic_avg')}.", digits=2),
+        row("M05", "Size & Complexity", "G1", "Q1.2", "Function Points (IFPUG AFP)", cx1["function_points"]["afp"], cx2["function_points"]["afp"], "FP", "ifpug-4x-spec", "Size indicator", "info", cx2["function_points"]["note"], digits=2),
 
         # Object-Oriented CK Metrics (6)
-        row("M06", "Object-Oriented", "G1", "Q1.3", "Weighted Methods per Class (WMC avg)", ck1["wmc_avg"], ck2["wmc_avg"], "WMC/class", j2["tool"], f"<= {b['wmc_avg']['good']} good / <= {b['wmc_avg']['warn']} warn", _eval_status(ck2["wmc_avg"], 20, 40, True), f"Max WMC in v2: {ck2['wmc_max']}."),
-        row("M07", "Object-Oriented", "G1", "Q1.3", "Depth of Inheritance Tree (DIT max)", ck1["dit_max"], ck2["dit_max"], "depth", j2["tool"], f"<= {b['dit_max']['good']} good / <= {b['dit_max']['warn']} warn", _eval_status(ck2["dit_max"], 3, 5, True), f"Avg DIT in v2: {ck2['dit_avg']}."),
-        row("M08", "Object-Oriented", "G1", "Q1.3", "Number of Children (NOC avg)", ck1["noc_avg"], ck2["noc_avg"], "children", j2["tool"], f"<= {b['noc_avg']['good']} good / <= {b['noc_avg']['warn']} warn", _eval_status(ck2["noc_avg"], 2, 5, True), f"Max NOC in v2: {ck2['noc_max']}."),
-        row("M09", "Object-Oriented", "G1", "Q1.4", "Coupling Between Objects (CBO avg)", ck1["cbo_avg"], ck2["cbo_avg"], "classes", j2["tool"], f"<= {b['cbo_avg']['good']} good / <= {b['cbo_avg']['warn']} warn", _eval_status(ck2["cbo_avg"], 9, 14, True), f"Max CBO in v2: {ck2['cbo_max']}."),
-        row("M10", "Object-Oriented", "G1", "Q1.4", "Response for a Class (RFC avg)", ck1["rfc_avg"], ck2["rfc_avg"], "methods", j2["tool"], f"<= {b['rfc_avg']['good']} good / <= {b['rfc_avg']['warn']} warn", _eval_status(ck2["rfc_avg"], 30, 50, True), f"Max RFC in v2: {ck2['rfc_max']}."),
-        row("M11", "Object-Oriented", "G1", "Q1.4", "Lack of Cohesion (LCOM* avg)", ck1["lcom_avg"], ck2["lcom_avg"], "0–1 norm", j2["tool"], f"<= {b['lcom_avg']['good']} good / <= {b['lcom_avg']['warn']} warn", _eval_status(ck2["lcom_avg"], 0.5, 0.8, True), "Henderson-Sellers normalized LCOM* (0 = cohesive, 1 = low cohesion)."),
+        row("M06", "Object-Oriented", "G1", "Q1.3", "Weighted Methods per Class (WMC avg)", ck1["wmc_avg"], ck2["wmc_avg"], "WMC/class", j2["tool"], f"<= {b['wmc_avg']['good']} good / <= {b['wmc_avg']['warn']} warn", _eval_status(ck2["wmc_avg"], 20, 40, True), f"Excludes module-info.java ({j2.get('module_info_files_excluded', 0)} files). Max WMC in v2: {ck2['wmc_max']}.", digits=2),
+        row("M07", "Object-Oriented", "G1", "Q1.3", "Depth of Inheritance Tree (DIT max)", ck1["dit_max"], ck2["dit_max"], "depth", j2["tool"], f"<= {b['dit_max']['good']} good / <= {b['dit_max']['warn']} warn", _eval_status(ck2["dit_max"], 3, 5, True), f"Includes known JDK/JavaFX superclass depths (e.g., TableView=5, VBox=5, Button=7). Avg DIT in v2: {ck2['dit_avg']}.", digits=0),
+        row("M08", "Object-Oriented", "G1", "Q1.3", "Number of Children (NOC avg)", ck1["noc_avg"], ck2["noc_avg"], "children", j2["tool"], f"<= {b['noc_avg']['good']} good / <= {b['noc_avg']['warn']} warn", _eval_status(ck2["noc_avg"], 2, 5, True), f"Direct project subclasses. Max NOC in v2: {ck2['noc_max']}.", digits=2),
+        row("M09", "Object-Oriented", "G1", "Q1.4", "Coupling Between Objects (CBO avg)", ck1["cbo_avg"], ck2["cbo_avg"], "classes", j2["tool"], f"<= {b['cbo_avg']['good']} good / <= {b['cbo_avg']['warn']} warn", _eval_status(ck2["cbo_avg"], 9, 14, True), f"Project-internal AST type refs (max {ck2['cbo_max']}). Total CBO incl. JDK/JavaFX/Sejda avg: {ck2.get('cbo_total_avg')}.", digits=2),
+        row("M10", "Object-Oriented", "G1", "Q1.4", "Response for a Class (RFC avg)", ck1["rfc_avg"], ck2["rfc_avg"], "methods", j2["tool"], f"<= {b['rfc_avg']['good']} good / <= {b['rfc_avg']['warn']} warn", _eval_status(ck2["rfc_avg"], 30, 50, True), f"Methods + constructors + distinct external calls (name/arity). Max RFC in v2: {ck2['rfc_max']}.", digits=2),
+        row("M11", "Object-Oriented", "G1", "Q1.4", "Lack of Cohesion (LCOM* avg)", ck1["lcom_avg"], ck2["lcom_avg"], "0–1 norm", j2["tool"], f"<= {b['lcom_avg']['good']} good / <= {b['lcom_avg']['warn']} warn", _eval_status(ck2["lcom_avg"], 0.5, 0.8, True), f"Henderson-Sellers normalized LCOM* on instance fields only (excludes static constants, records, enums, interfaces; shadowing-aware; n={ck2.get('lcom_classes_measured')} classes).", digits=3),
 
         # Quality Metrics (6)
-        row("M12", "Quality", "G2", "Q2.1", "Defect Density (closed bugs / KSLOC)", q.get("defect_density_closed_v1_per_ksloc"), q["defect_density_closed_per_ksloc"], "bugs/KSLOC", gh_m["tool"], f"<= {b['defect_density']['good']} good / <= {b['defect_density']['warn']} warn", _eval_status(q["defect_density_closed_per_ksloc"], 1.0, 5.0, True), f"v1: {gh_m['snapshots']['v1']['closed_bugs']} closed <= v5.4.5. v2/current: {gh_m['issues']['closed_bugs']} closed (total incl. open: {q['defect_density_total_per_ksloc']}/KSLOC)."),
-        row("M13", "Quality", "G2", "Q2.1", "Mean Time to Repair (MTTR)", q.get("mttr_mean_v1_days"), q["mttr_mean_days"], "days", gh_m["tool"], f"<= {b['mttr_days']['good']}d good / <= {b['mttr_days']['warn']}d warn", _eval_status(q["mttr_mean_days"], 7, 30, True), f"Median MTTR v1: {q.get('mttr_median_v1_days')}d / v2: {q['mttr_median_days']}d (sample n={gh_m['issues']['bugs_sample_size']})."),
-        row("M14", "Quality", "G2", "Q2.1", "Defect Removal Efficiency (DRE proxy)", q.get("dre_proxy_v1_pct"), q["dre_proxy_pct"], "%", gh_m["tool"], f">= {b['dre_pct']['good']}% good / >= {b['dre_pct']['warn']}% warn", _eval_status(q["dre_proxy_pct"], 85, 70, False), q["dre_note"]),
-        row("M15", "Quality", "G2", "Q2.2", "Test Coverage (Line %)", mv1.get("line_coverage_pct"), mv2["line_coverage_pct"], "%", mv2["tool"], f">= {b['test_coverage_pct']['good']}% good / >= {b['test_coverage_pct']['warn']}% warn", _eval_status(mv2["line_coverage_pct"], 80, 60, False), f"v2: {mv2['jacoco_reports_found']} JaCoCo XML modules (branch: {mv2['branch_coverage_pct']}%). v1: {mv1.get('jacoco_reports_found', 0)} modules (branch: {mv1.get('branch_coverage_pct')}%)."),
-        row("M16", "Quality", "G2", "Q2.2", "Test Pass Rate", mv1.get("test_pass_rate_pct"), mv2["test_pass_rate_pct"], "%", mv2["tool"], f">= {b['test_pass_rate_pct']['good']}% good / >= {b['test_pass_rate_pct']['warn']}% warn", _eval_status(mv2["test_pass_rate_pct"], 98, 90, False), f"v1: {mv1.get('tests_passed', 0)}/{mv1.get('tests_executed', 0)} ({mv1.get('surefire_suites', 0)} suites). v2: {mv2['tests_passed']}/{mv2['tests_executed']} ({mv2['surefire_suites']} suites)."),
-        row("M17", "Quality", "G2", "Q2.3", "Code Duplication", d1["duplication_pct"], d2["duplication_pct"], "%", j2["tool"], f"<= {b['duplication_pct']['good']}% good / <= {b['duplication_pct']['warn']}% warn", _eval_status(d2["duplication_pct"], 3.0, 5.0, True), f"v2 duplicated lines: {d2['duplicated_lines']} across {d2['files_with_duplicates']} files."),
+        row("M12", "Quality", "G2", "Q2.1", "Defect Density (closed bugs / KSLOC)", q.get("defect_density_closed_v1_per_ksloc"), q["defect_density_closed_per_ksloc"], "bugs/KSLOC", gh_m["tool"], f"<= {b['defect_density']['good']} good / <= {b['defect_density']['warn']} warn", _eval_status(q["defect_density_closed_per_ksloc"], 1.0, 5.0, True), f"Strict release cutoffs: v1={gh_m['snapshots']['v1']['closed_bugs']} closed <= 2026-01-26; v2={gh_m['snapshots']['v2']['closed_bugs']} closed <= 2026-03-30 (post-v6.0.0 bug(s) excluded: {gh_m['issues'].get('post_v2_bugs_excluded', 0)}; note all {gh_m['snapshots']['v2']['closed_bugs']} closed by {gh_m['snapshots']['v2'].get('last_bug_closed_date')}).", digits=2),
+        row("M13", "Quality", "G2", "Q2.1", "Mean Time to Repair (MTTR)", q.get("mttr_mean_v1_days"), q["mttr_mean_days"], "days", gh_m["tool"], f"<= {b['mttr_days']['good']}d good / <= {b['mttr_days']['warn']}d warn", _eval_status(q["mttr_mean_days"], 7, 30, True), f"Strict release cutoffs (n={gh_m['snapshots']['v2']['bugs_n']}). Median MTTR: v1={q.get('mttr_median_v1_days')}d / v2={q['mttr_median_days']}d; max={q.get('mttr_max_days')}d (skewed by 2014–2015 outliers).", digits=2),
+        row("M14", "Quality", "G2", "Q2.1", "Defect Resolution Ratio (DRE proxy)", q.get("dre_proxy_v1_pct"), q["dre_proxy_pct"], "%", gh_m["tool"], "Proxy (informational)", "info", q["dre_note"], digits=2),
+        row("M15", "Quality", "G2", "Q2.2", "Test Coverage (Line %)", mv1.get("line_coverage_pct"), mv2["line_coverage_pct"], "%", mv2["tool"], f">= {b['test_coverage_pct']['good']}% good / >= {b['test_coverage_pct']['warn']}% warn", _eval_status(mv2["line_coverage_pct"], 80, 60, False), f"v1: {mv1.get('jacoco_reports_found', 0)} modules (branch: {mv1.get('branch_coverage_pct')}%). v2: {mv2['jacoco_reports_found']} modules ({mv2.get('line_covered', 0)}/{mv2.get('line_total', 0)} lines; branch: {mv2['branch_coverage_pct']}%).", digits=2),
+        row("M16", "Quality", "G2", "Q2.2", "Test Pass Rate", mv1.get("test_pass_rate_pct"), mv2["test_pass_rate_pct"], "%", mv2["tool"], f">= {b['test_pass_rate_pct']['good']}% good / >= {b['test_pass_rate_pct']['warn']}% warn", _eval_status(mv2["test_pass_rate_pct"], 98, 90, False), f"v1: {mv1.get('tests_passed', 0)}/{mv1.get('tests_executed', 0)} ({mv1.get('surefire_suites', 0)} suites, {mv1.get('tests_skipped', 0)} skipped). v2: {mv2['tests_passed']}/{mv2['tests_executed']} ({mv2['surefire_suites']} suites, {mv2.get('tests_skipped', 0)} skipped). {v2_fail_str}", digits=2),
+        row("M17", "Quality", "G2", "Q2.3", "Code Duplication (total SLOC %)", d1["duplication_pct"], d2["duplication_pct"], "%", j2["tool"], f"<= {b['duplication_pct']['good']}% good / <= {b['duplication_pct']['warn']}% warn", _eval_status(d2["duplication_pct"], 3.0, 5.0, True), f"SonarQube-comparable denominator (total prod SLOC={d2.get('total_production_sloc')}): {d2['duplicated_lines']} dup lines across {d2['files_with_duplicates']} files ({d2.get('duplication_pct_comparable')}% of {d2['total_comparable_lines']} non-trivial lines).", digits=2),
 
         # Requirements Change Metrics (6)
-        row("M18", "Requirements Change", "G3", "Q3.1", "Requirements Volatility", rc.get("requirements_volatility_v1_pct"), rc["requirements_volatility_pct"], "%", gh_m["tool"], f"<= {b['requirements_volatility_pct']['good']}% good / <= {b['requirements_volatility_pct']['warn']}% warn", _eval_status(rc["requirements_volatility_pct"], 15, 30, True), f"Enhancement-labeled issues in window: v1 {rc.get('window_v1_changed_enhancements', 0)}/{rc.get('window_baseline_enhancements', 64)} | v2 {rc['window_changed_enhancements']}/{rc.get('window_baseline_enhancements', 64)} (all issue events in v2 window: {rc.get('window_all_issues_activity', 0)}; 'enhancement' label unused after {last_enh_date})."),
-        row("M19", "Requirements Change", "G3", "Q3.1", "Requirement Stability", rc.get("requirement_stability_v1_pct"), rc["requirement_stability_pct"], "%", gh_m["tool"], f">= {b['requirement_stability_pct']['good']}% good / >= {b['requirement_stability_pct']['warn']}% warn", _eval_status(rc["requirement_stability_pct"], 85, 70, False), "Complement of Requirements Volatility (100% - Volatility%)."),
-        row("M20", "Requirements Change", "G3", "Q3.2", "Change Request Closure Rate", rc.get("cr_closure_rate_v1_pct"), rc["cr_closure_rate_pct"], "%", gh_m["tool"], f">= {b['cr_closure_rate_pct']['good']}% good / >= {b['cr_closure_rate_pct']['warn']}% warn", _eval_status(rc["cr_closure_rate_pct"], 80, 60, False), f"Closed enhancements: {gh_m['issues']['closed_enhancements']} / {gh_m['issues']['closed_enhancements'] + gh_m['issues']['open_enhancements']}."),
-        row("M21", "Requirements Change", "G3", "Q3.2", "Change Implementation Time (mean)", rc.get("change_impl_time_mean_v1_days"), rc["change_impl_time_mean_days"], "days", gh_m["tool"], "Lower = faster", "info", f"Median: {rc['change_impl_time_median_days']} days (sample n={gh_m['issues']['enhancements_sample_size']})."),
-        row("M22", "Requirements Change", "G3", "Q3.3", "Change Impact (avg files/commit)", dv1.get("avg_files_per_commit"), git_m["delta"]["avg_files_per_commit"], "files/commit", "git", "Lower = isolated", "info", f"v1 ({dv1.get('range', 'v5.4.0..v5.4.5')}): {dv1.get('commits', 0)} commits. v2 ({git_m['delta'].get('range', 'v5.4.5..v6.0.0')}): {git_m['delta']['commits']} commits, avg {git_m['delta']['avg_lines_per_commit']} lines/commit."),
-        row("M23", "Requirements Change", "G3", "Q3.3", "Traceability Coverage (commit->issue)", tr.get("v1_recent_200_traceability_pct"), tr["recent_200_traceability_pct"], "%", "git", f">= {b['traceability_coverage_pct']['good']}% good / >= {b['traceability_coverage_pct']['warn']}% warn", _eval_status(tr["recent_200_traceability_pct"], 80, 50, False), f"Latest 200 commits referencing #issue. Delta v1..v2 (human commits): {tr['delta_human_traceability_pct']}%."),
+        row("M18", "Requirements Change", "G3", "Q3.1", "Requirements Volatility", rc.get("requirements_volatility_v1_pct"), rc["requirements_volatility_pct"], "%", gh_m["tool"], f"<= {b['requirements_volatility_pct']['good']}% good / <= {b['requirements_volatility_pct']['warn']}% warn", m18_status, f"Unreliable/NA: 'enhancement' label unused after {last_enh_date} (0/64 labeled in window, NOT zero change — {rc.get('window_all_issues_activity', 0)} total issue events + JDK 25, enum refactor, MSI/MSIX signing, and #784 occurred in v5.4.5..v6.0.0).", digits=2),
+        row("M19", "Requirements Change", "G3", "Q3.1", "Requirement Stability", rc.get("requirement_stability_v1_pct"), rc["requirement_stability_pct"], "%", gh_m["tool"], f">= {b['requirement_stability_pct']['good']}% good / >= {b['requirement_stability_pct']['warn']}% warn", m19_status, f"Unreliable/NA: complement of M18; cannot claim 100% stability when 'enhancement' labeling stopped on {last_enh_date}.", digits=2),
+        row("M20", "Requirements Change", "G3", "Q3.2", "Change Request Closure Rate", rc.get("cr_closure_rate_v1_pct"), rc["cr_closure_rate_pct"], "%", gh_m["tool"], f">= {b['cr_closure_rate_pct']['good']}% good / >= {b['cr_closure_rate_pct']['warn']}% warn", _eval_status(rc["cr_closure_rate_pct"], 80, 60, False), f"Historical enhancement-labeled issues as of release cutoff: {gh_m['issues']['closed_enhancements']}/{gh_m['issues']['closed_enhancements'] + gh_m['issues']['open_enhancements']} (no new labels since {last_enh_date}).", digits=2),
+        row("M21", "Requirements Change", "G3", "Q3.2", "Change Implementation Time (mean)", rc.get("change_impl_time_mean_v1_days"), rc["change_impl_time_mean_days"], "days", gh_m["tool"], "Lower = faster", "info", f"Historical enhancement issues (n={gh_m['issues']['enhancements_sample_size']}). Median: {rc['change_impl_time_median_days']} days.", digits=2),
+        row("M22", "Requirements Change", "G3", "Q3.3", "Change Impact (avg files/commit)", dv1.get("avg_files_per_commit"), git_m["delta"]["avg_files_per_commit"], "files/commit", "git", "Lower = isolated", "info", f"v1 ({dv1.get('range', 'v5.4.0..v5.4.5')}): {dv1.get('commits', 0)} commits. v2 ({git_m['delta'].get('range', 'v5.4.5..v6.0.0')}): {git_m['delta']['commits']} commits, avg {git_m['delta']['avg_lines_per_commit']} lines/commit (incl. .po updates).", digits=2),
+        row("M23", "Requirements Change", "G3", "Q3.3", "Traceability Coverage (commit->issue)", tr.get("v1_recent_200_traceability_pct"), tr["recent_200_traceability_pct"], "%", "git", f">= {b['traceability_coverage_pct']['good']}% good / >= {b['traceability_coverage_pct']['warn']}% warn", _eval_status(tr["recent_200_traceability_pct"], 80, 50, False), f"Latest 200 commits referencing #issue at each tag. Delta v1..v2 (human commits): {tr['delta_human_traceability_pct']}%.", digits=2),
 
         # Cost & Effort Metrics (4) — Basic COCOMO I (Organic Mode, Boehm 1981)
-        row("M24", "Cost & Effort", "G4", "Q4.1", "Review Efficiency (PR merge time)", rv.get("pr_merge_time_mean_v1_days"), rv["pr_merge_time_mean_days"], "days", gh_m["tool"], "<= 2d ideal", "info", f"v1 merged PRs <= v5.4.5 (n={rv.get('merged_prs_v1_sampled', 0)}). v2 all sampled (n={rv['merged_prs_sampled']}, median {rv.get('pr_merge_time_median_days')}d). {rv['note']}"),
-        row("M25", "Cost & Effort", "G4", "Q4.1", "Effort Estimate (Basic COCOMO I)", co.get("effort_estimate_v1_pm"), co["effort_estimate_pm"], "person-months", co["tool"], "Reference estimate", "info", f"Organic Mode (PM = 2.4 × KSLOC^1.05). Full rebuild @ ${co['monthly_rate_usd']:,.0f}/PM: v1=${co['estimated_full_rebuild_cost_v1_usd']:,.0f}, v2=${co['estimated_full_rebuild_cost_usd']:,.0f}. Delta v1->v2 ({co_dv2['delta_ksloc']} KSLOC net): {co_dv2['effort_pm']} PM (${co_dv2['planned_cost_ev_usd']:,.0f})."),
-        row("M26", "Cost & Effort", "G4", "Q4.2", "Schedule Variance (delta release)", co_dv1.get("schedule_variance_days"), co_dv2["schedule_variance_days"], "days", co["tool"], "Near 0 / < 0 on track", "info", f"v2 (v5.4.5->v6.0.0): Actual {co_dv2['actual_calendar_days']}d vs COCOMO I est {co_dv2['planned_schedule_days']}d ({co_dv2['schedule_variance_pct']}%). v1 ({dv1.get('range', 'v5.4.0..v5.4.5')}): Actual {co_dv1.get('actual_calendar_days')}d vs est {co_dv1.get('planned_schedule_days')}d."),
-        row("M27", "Cost & Effort", "G4", "Q4.2", "Cost Variance (EV − AC, model est.)", co_dv1.get("cost_variance_usd"), co_dv2["cost_variance_usd"], "USD", co["tool"], ">= $0 under/on budget", "info", f"Model-estimated EV − AC @ ${co['monthly_rate_usd']:,.0f}/PM (Italy senior Java loaded rate; private OSS payroll unavailable). v2: EV=${co_dv2['planned_cost_ev_usd']:,.0f} ({co_dv2['effort_pm']} PM) − AC=${co_dv2['actual_cost_est_ac_usd']:,.0f} ({co_dv2['active_human_days']} active dev days = {co_dv2['actual_effort_pm_proxy']} PM) = ${co_dv2['cost_variance_usd']:,.0f} ({co_dv2['cost_variance_pct']}%, CPI={co_dv2['cpi']})."),
+        row("M24", "Cost & Effort", "G4", "Q4.1", "Review Efficiency (PR merge time)", rv.get("pr_merge_time_mean_v1_days"), rv["pr_merge_time_mean_days"], "days", gh_m["tool"], "<= 2d ideal", "info", f"Strict release cutoffs (post-v6.0.0 PRs excluded: {gh_m['issues'].get('post_v2_prs_excluded', 0)}). v1: n={rv.get('merged_prs_v1_sampled', 0)} ({rv.get('pr_bot_v1_n', 0)} bot, {rv.get('pr_human_code_v1_n', 0)} human code). v2: n={rv['merged_prs_sampled']} ({rv.get('pr_bot_n', 0)} bot, {rv.get('pr_translation_n', 0)} .po, {rv.get('pr_human_code_n', 0)} human code; median {rv.get('pr_merge_time_median_days')}d).", digits=2),
+        row("M25", "Cost & Effort", "G4", "Q4.1", "Effort Estimate (Basic COCOMO I)", co.get("effort_estimate_v1_pm"), co["effort_estimate_pm"], "person-months", co["tool"], "Reference estimate", "info", f"Organic Mode (PM=2.4×KSLOC^1.05). Full rebuild @ ${co['monthly_rate_usd']:,.0f}/PM: v1=${co['estimated_full_rebuild_cost_v1_usd']:,.0f}, v2=${co['estimated_full_rebuild_cost_usd']:,.0f}. Delta ({co_dv2['delta_ksloc']} KSLOC git net; cloc net={co_dv2.get('cloc_net_delta')} LOC): {co_dv2['effort_pm']} PM (${co_dv2['planned_cost_ev_usd']:,.0f}).", digits=2),
+        row("M26", "Cost & Effort", "G4", "Q4.2", "Schedule Variance (delta release)", co_dv1.get("schedule_variance_days"), co_dv2["schedule_variance_days"], "days", co["tool"], "Near 0 / < 0 on track", "info", f"v2: Actual {co_dv2['actual_calendar_days']}d vs COCOMO I est {co_dv2['planned_schedule_days']}d ({co_dv2['schedule_variance_pct']}%). Caveat: Basic COCOMO I is a greenfield waterfall model (Ch. 7 Slide 25), illustrative only for <1 KSLOC diffs.", digits=1),
+        row("M27", "Cost & Effort", "G4", "Q4.2", "Cost Variance (EV − AC, model est.)", co_dv1.get("cost_variance_usd"), co_dv2["cost_variance_usd"], "USD", co["tool"], ">= $0 under/on budget", "info", f"EV=${co_dv2['planned_cost_ev_usd']:,.0f} ({co_dv2['effort_pm']} PM). AC commit-day proxy ({co_dv2['active_human_days']}d={co_dv2['actual_effort_pm_proxy']} PM): ${co_dv2['actual_cost_est_ac_usd']:,.0f} (CV=+${co_dv2['cost_variance_usd']:,.0f}, CPI={co_dv2['cpi']}). Sensitivity: 50% FTE=${co_dv2.get('half_fte_cost_usd', 0):,.0f} (CV=${co_dv2.get('half_fte_cv_usd', 0):,.0f}); 100% FTE=${co_dv2['fte_ceiling_cost_usd']:,.0f} (CV=${co_dv2.get('fte_ceiling_cv_usd', 0):,.0f}).", digits=0),
     ]
 
 
-def generate_recommendations(metrics: List[Dict[str, Any]], j2: Dict[str, Any]) -> List[Dict[str, str]]:
+def generate_recommendations(metrics: List[Dict[str, Any]], j2: Dict[str, Any], mv2: Dict[str, Any]) -> List[Dict[str, str]]:
     recs = []
     top_c = j2["hotspots"]["top_complex"][:3]
     top_cbo = j2["hotspots"]["top_coupled"][:3]
@@ -179,7 +189,7 @@ def generate_recommendations(metrics: List[Dict[str, Any]], j2: Dict[str, Any]) 
             "type": "Refactoring",
             "priority": "High",
             "title": "Decompose high-complexity classes (WMC / CC hotspots)",
-            "detail": f"Extract cohesive helper methods/strategies from {names} to lower method Cyclomatic Complexity below 10 and raise Maintainability Index above 65.",
+            "detail": f"Extract cohesive helper methods/strategies from {names} to keep callable Cyclomatic Complexity below 10 (Ch. 6 Slide 13) and raise Maintainability Index above 65.",
         })
     if top_cbo:
         names = ", ".join(c["name"] for c in top_cbo)
@@ -193,20 +203,28 @@ def generate_recommendations(metrics: List[Dict[str, Any]], j2: Dict[str, Any]) 
     recs.append({
         "type": "Refactoring",
         "priority": "Medium" if dup_pct > 3 else "Low",
-        "title": f"Address duplicated code blocks ({dup_pct}% detected)",
-        "detail": "Consolidate repeated JavaFX dialog/form setup and parameter validation logic into shared base utilities in `pdfsam-ui-components`.",
+        "title": f"Address duplicated code blocks ({dup_pct}% of total SLOC)",
+        "detail": "Consolidate repeated JavaFX dialog/form setup and parameter validation logic into shared base utilities in pdfsam-ui-components.",
     })
+    fail_mods = mv2.get("failing_modules") or []
+    if fail_mods:
+        recs.append({
+            "type": "Testing & CI",
+            "priority": "High",
+            "title": f"Resolve test failures & headless harness mismatch ({', '.join(fail_mods)})",
+            "detail": "Upgrade javafx-monocle beyond version 21 to match JavaFX 25.0.2 (or run UI tests under xvfb-run / native display as in GitHub Actions CI) and remove -Dmaven.test.failure.ignore=true so JaCoCo coverage is unconfounded.",
+        })
     recs.append({
         "type": "Process Improvement",
         "priority": "High",
         "title": "Enforce commit-to-issue traceability, labeling & JaCoCo CI gate",
-        "detail": "Add a PR/commit check requiring `#issue` references to raise Traceability Coverage toward >= 80%, resume consistent `enhancement` issue labeling (unused since Oct 2017), preserve `@{argLine}` in Surefire, and publish JaCoCo coverage XML on every CI build with an automated threshold.",
+        "detail": "Add a PR/commit check requiring #issue references to raise Traceability Coverage toward >= 80%, resume consistent enhancement issue labeling (unused since Oct 2017), preserve @{argLine} in Surefire, and publish JaCoCo coverage XML on every CI build with an automated threshold.",
     })
     recs.append({
         "type": "Code Review Policy",
         "priority": "Medium",
         "title": "Require complexity & test checks during PR review",
-        "detail": "Add a lightweight checklist requiring reviewers to verify unit tests for every bug fix, flag new methods with CC > 10, stabilize headless TestFX UI suites, and target < 48h PR turnaround to improve review efficiency.",
+        "detail": "Add a lightweight checklist requiring reviewers to verify unit tests for every bug fix, flag new methods with CC > 10, and target < 48h human code-PR review turnaround.",
     })
     return recs
 
@@ -232,7 +250,7 @@ GQM_GOALS = [
         "object": "GitHub bug history, Maven tests, and source clones",
         "viewpoint": "QA engineers and end users",
         "questions": [
-            {"id": "Q2.1", "text": "How dense are defects, how fast are they repaired, and how efficiently are they removed?"},
+            {"id": "Q2.1", "text": "How dense are defects, how fast are they repaired, and what is the backlog resolution ratio?"},
             {"id": "Q2.2", "text": "How well do automated tests cover and pass across modules?"},
             {"id": "Q2.3", "text": "How much code duplication exists that could harbor maintenance defects?"},
         ],
@@ -271,7 +289,7 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
     print(f"[1/6] Mining Git history (v0..{v1} and {v1}..{v2})...")
     git_m = collect_git_metrics(repo_path, v1, v2, RAW_DIR)
 
-    print(f"[2/6] Analyzing {v1} and {v2} via temporary git worktrees (cloc + Java AST/CK)...")
+    print(f"[2/6] Analyzing {v1} and {v2} via temporary git worktrees (cloc + JavaParser AST)...")
     with tempfile.TemporaryDirectory(prefix="pdfsam_v1_") as tmp1, tempfile.TemporaryDirectory(prefix="pdfsam_v2_") as tmp2:
         p1, p2 = Path(tmp1), Path(tmp2)
         ok1 = _add_worktree(repo_path, v1, p1)
@@ -291,7 +309,6 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
 
     print("[3/6] Loading Maven Surefire & JaCoCo reports (v1 cached + v2 active/cached)...")
     mv1 = _load_or_collect_maven(repo_path, v1, RAW_DIR, is_active=False)
-    # Only overwrite v2 cache if active repo actually has surefire/jacoco reports
     active_has_reports = any(repo_path.rglob("target/surefire-reports/TEST-*.xml"))
     mv2 = _load_or_collect_maven(repo_path, v2, RAW_DIR, is_active=active_has_reports)
 
@@ -323,7 +340,7 @@ def run_aggregation(repo_path: Path, v1: str, v2: str, skip_github: bool = False
 
     print("[6/6] Aggregating 27 metrics, GQM matrix, benchmarks & recommendations...")
     metrics = build_metrics_table(cfg, c1, c2, j1, j2, git_m, gh_m, mv1, mv2, co)
-    recs = generate_recommendations(metrics, j2)
+    recs = generate_recommendations(metrics, j2, mv2)
 
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),

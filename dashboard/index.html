@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDFsam Basic — Software Metrics</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -92,16 +92,72 @@
                 <thead>
                   <tr>
                     <th scope="col">Basic COCOMO I Mode</th>
-                    <th scope="col">Effort (Person-Months)</th>
-                    <th scope="col">Schedule (Months)</th>
-                    <th scope="col">Avg. Team Size</th>
-                    <th scope="col">Full Rebuild Cost (USD)</th>
+                    <th scope="col" class="num">Effort (PM)</th>
+                    <th scope="col" class="num">Schedule (mo)</th>
+                    <th scope="col" class="num">Avg. Staff</th>
+                    <th scope="col" class="num">Full Rebuild Cost</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
               </table>
             </div>
             <dl id="cocomoDeltaGrid" class="details-grid" style="margin-top: 14px;"></dl>
+            <h3 style="margin-top: 16px; font-size: 12.5px; color: var(--text-secondary); font-weight: 600;">Actual Cost (AC) &amp; Cost Variance Sensitivity (v5.4.5 → v6.0.0)</h3>
+            <div class="table-wrap" style="margin-top: 6px;">
+              <table id="acSensitivityTable">
+                <thead>
+                  <tr>
+                    <th scope="col">AC Scenario</th>
+                    <th scope="col" class="num">Effort (PM)</th>
+                    <th scope="col" class="num">EV (USD)</th>
+                    <th scope="col" class="num">AC (USD)</th>
+                    <th scope="col" class="num">CV (EV − AC)</th>
+                    <th scope="col" class="num">CPI</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Whole-Program Halstead Software Science</h2>
+            <p class="panel-sub">Computed across all production Java tokens using standard operator/operand rules (brackets, delimiters, terminators, keywords, and call names as operators; B = E^(2/3)/3000).</p>
+            <div class="table-wrap">
+              <table id="halsteadTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Measure</th>
+                    <th scope="col">Symbol / Formula</th>
+                    <th scope="col" class="num" id="thHalV1">v5.4.5</th>
+                    <th scope="col" class="num" id="thHalV2">v6.0.0</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Per-Module Automated Tests &amp; JaCoCo Coverage (v6.0.0)</h2>
+            <p class="panel-sub">Native Windows display run matching GitHub Actions CI — 226 Surefire suites, 918/918 executed tests passing (100.00%, 13 skipped).</p>
+            <div class="table-wrap">
+              <table id="moduleTestTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Module</th>
+                    <th scope="col" class="num">Suites</th>
+                    <th scope="col" class="num">Pass / Exec</th>
+                    <th scope="col" class="num">Skip</th>
+                    <th scope="col" class="num">Fail / Err</th>
+                    <th scope="col" class="num">Pass Rate</th>
+                    <th scope="col" class="num">Line Coverage</th>
+                    <th scope="col" class="num">Branch Cov.</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -132,18 +188,16 @@
               <span id="metricsCountLabel" class="count-label"></span>
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap sticky-scroll">
               <table id="metricsTable">
                 <thead>
                   <tr>
                     <th scope="col">ID</th>
-                    <th scope="col">Category</th>
                     <th scope="col">Metric</th>
-                    <th scope="col">Goal / Question</th>
-                    <th scope="col" id="thV1">v5.4.5</th>
-                    <th scope="col" id="thV2">v6.0.0</th>
-                    <th scope="col">Change</th>
-                    <th scope="col">Tool</th>
+                    <th scope="col">GQM</th>
+                    <th scope="col" class="num" id="thV1">v5.4.5</th>
+                    <th scope="col" class="num" id="thV2">v6.0.0</th>
+                    <th scope="col" class="num">Change</th>
                     <th scope="col">Benchmark</th>
                     <th scope="col">Status</th>
                     <th scope="col">Notes</th>
@@ -167,31 +221,34 @@
 
           <div class="two-col">
             <div class="panel">
-              <h2>Largest Modules (Source Lines of Code)</h2>
+              <h2>Largest Modules (Production SLOC)</h2>
               <div class="chart-wrap"><canvas id="moduleSlocChart" aria-label="Largest modules by source lines of code"></canvas></div>
             </div>
             <div class="panel">
-              <h2>Most Changed Modules (Lines Changed)</h2>
+              <div class="panel-head">
+                <h2>Most Changed Modules</h2>
+                <label class="toggle-pill"><input id="includeI18nToggle" type="checkbox" /> Include i18n (.po)</label>
+              </div>
               <div class="chart-wrap"><canvas id="moduleChurnChart" aria-label="Most changed modules between releases"></canvas></div>
             </div>
           </div>
 
           <div class="panel">
-            <h2>Highest Complexity Classes</h2>
+            <h2>Highest Complexity Classes (Top 12 — excl. enums/records)</h2>
             <div class="table-wrap">
               <table id="hotspotComplexTable">
                 <thead>
                   <tr>
                     <th scope="col">Class</th>
                     <th scope="col">Module</th>
-                    <th scope="col">Source Lines (SLOC)</th>
-                    <th scope="col">Methods</th>
-                    <th scope="col">Weighted Methods (WMC)</th>
-                    <th scope="col">Max Cyclomatic Complexity</th>
-                    <th scope="col">Coupling (CBO)</th>
-                    <th scope="col">Response (RFC)</th>
-                    <th scope="col">Lack of Cohesion (LCOM*)</th>
-                    <th scope="col">Maintainability Index</th>
+                    <th scope="col" class="num">SLOC</th>
+                    <th scope="col" class="num">Meth.</th>
+                    <th scope="col" class="num">WMC</th>
+                    <th scope="col" class="num">Max CC</th>
+                    <th scope="col" class="num">CBO</th>
+                    <th scope="col" class="num">RFC</th>
+                    <th scope="col" class="num">LCOM*</th>
+                    <th scope="col" class="num">MI</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -200,20 +257,20 @@
           </div>
 
           <div class="panel">
-            <h2>Most Coupled Classes</h2>
+            <h2>Most Coupled Classes (Top 12 — Internal CBO)</h2>
             <div class="table-wrap">
               <table id="hotspotCoupledTable">
                 <thead>
                   <tr>
                     <th scope="col">Class</th>
                     <th scope="col">Module</th>
-                    <th scope="col">Source Lines (SLOC)</th>
-                    <th scope="col">Coupling (CBO)</th>
-                    <th scope="col">Response (RFC)</th>
-                    <th scope="col">Weighted Methods (WMC)</th>
-                    <th scope="col">Inheritance Depth (DIT)</th>
-                    <th scope="col">Children (NOC)</th>
-                    <th scope="col">Maintainability Index</th>
+                    <th scope="col" class="num">SLOC</th>
+                    <th scope="col" class="num">CBO</th>
+                    <th scope="col" class="num">RFC</th>
+                    <th scope="col" class="num">WMC</th>
+                    <th scope="col" class="num">DIT</th>
+                    <th scope="col" class="num">NOC</th>
+                    <th scope="col" class="num">MI</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -225,6 +282,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 let DATA = null;
 const charts = {};
+const expandedMetrics = new Set();
 
 const TAB_LABELS = {
   overview: "Overview",
@@ -10,10 +11,10 @@ const TAB_LABELS = {
 
 const UNIT_LABELS = {
   "SLOC": "source lines",
-  "CC/method": "branches per method",
+  "CC/method": "decisions per callable",
   "bits": "Halstead bits",
   "0–100": "score (0–100)",
-  "FP": "function points",
+  "FP": "IFPUG function points",
   "WMC/class": "complexity per class",
   "depth": "inheritance levels",
   "children": "direct subclasses",
@@ -28,19 +29,23 @@ const UNIT_LABELS = {
   "USD": "US dollars",
 };
 
-function fmt(val) {
+function fmt(val, maxDigits = 2) {
   if (val === null || val === undefined) return "Not available";
   if (typeof val === "number") {
-    return Number.isInteger(val) ? val.toLocaleString() : val.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    if (Number.isInteger(val)) return val.toLocaleString();
+    return val.toLocaleString(undefined, { maximumFractionDigits: maxDigits });
   }
   return String(val);
 }
 
 function fmtMetricValue(val, unit = "") {
-  if (val === null || val === undefined) return "—";
+  if (val === null || val === undefined) return "N/A";
   if (typeof val === "number" && unit === "USD") {
     const absStr = Math.abs(val).toLocaleString(undefined, { maximumFractionDigits: 0 });
     return val < 0 ? `-$${absStr}` : `+$${absStr}`;
+  }
+  if (typeof val === "number" && unit === "0–1 norm") {
+    return val.toFixed(3);
   }
   return fmt(val);
 }
@@ -53,6 +58,10 @@ function fmtDelta(delta, unit = "") {
     const valStr = delta.abs < 0 ? `-$${absStr}` : `+$${absStr}`;
     const pct = delta.pct !== null && delta.pct !== undefined ? ` (${sign}${delta.pct}%)` : "";
     return `${valStr}${pct}`;
+  }
+  if (unit === "0–1 norm") {
+    const pct = delta.pct !== null && delta.pct !== undefined ? ` (${sign}${delta.pct}%)` : "";
+    return `${sign}${delta.abs.toFixed(3)}${pct}`;
   }
   const pct = delta.pct !== null && delta.pct !== undefined ? ` (${sign}${delta.pct}%)` : "";
   return `${sign}${fmt(delta.abs)}${pct}`;
@@ -84,6 +93,29 @@ function setChartDefaults() {
   }
 }
 
+// Inline bar value label plugin for crisp readability (even on tiny bars like NOC=0.19)
+const barValuePlugin = {
+  id: "barValueLabels",
+  afterDatasetsDraw(chart) {
+    if (chart.config.type !== "bar" || chart.options.indexAxis === "y") return;
+    const { ctx } = chart;
+    ctx.save();
+    ctx.font = '600 10.5px ui-sans-serif, "Segoe UI", Helvetica, Arial, sans-serif';
+    ctx.fillStyle = "#4A4842";
+    ctx.textAlign = "center";
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden) return;
+      meta.data.forEach((bar, idx) => {
+        const val = ds.data[idx];
+        if (val === null || val === undefined) return;
+        ctx.fillText(String(val), bar.x, bar.y - 5);
+      });
+    });
+    ctx.restore();
+  },
+};
+
 function switchTab(tabName) {
   document.querySelectorAll(".nav-item").forEach(btn => {
     const active = btn.dataset.tab === tabName;
@@ -94,6 +126,27 @@ function switchTab(tabName) {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
   document.getElementById("breadcrumbActive").textContent = TAB_LABELS[tabName] || "Overview";
+  // Reset scroll position on tab switch
+  window.scrollTo({ top: 0, behavior: "instant" });
+  const mainEl = document.querySelector(".main");
+  if (mainEl) mainEl.scrollTop = 0;
+}
+
+function jumpToMetric(metricId) {
+  expandedMetrics.add(metricId);
+  document.getElementById("searchInput").value = "";
+  document.getElementById("categoryFilter").value = "all";
+  document.getElementById("statusFilter").value = "all";
+  switchTab("metrics");
+  if (DATA) renderMetricsTable(DATA);
+  requestAnimationFrame(() => {
+    const row = document.getElementById(`metric-row-${metricId}`);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.add("metric-highlight");
+      setTimeout(() => row.classList.remove("metric-highlight"), 1800);
+    }
+  });
 }
 
 function renderOverview(data) {
@@ -109,21 +162,20 @@ function renderOverview(data) {
   const git = data.details.git;
   const gh = data.details.github;
   const mv = data.details.maven;
-  const co = data.details.cocomo;
-
   const mv1 = data.details.maven_v1 || {};
+  const co = data.details.cocomo;
   const dv2 = co.delta_v2 || {};
 
   const kpis = [
-    { label: `Source Lines of Code (${v2})`, val: fmt(c2.main_sloc), sub: `${v1}: ${fmt(c1.main_sloc)}` },
-    { label: "Java Classes & Types", val: fmt(j2.total_type_declarations), sub: `${j2.files_analyzed} source files` },
-    { label: "Test Line Coverage", val: mv.line_coverage_pct !== null ? `${mv.line_coverage_pct}%` : "N/A", sub: mv1.line_coverage_pct != null ? `${v1}: ${mv1.line_coverage_pct}% · Branch: ${mv.branch_coverage_pct}%` : (mv.branch_coverage_pct !== null ? `Branch: ${mv.branch_coverage_pct}%` : "") },
-    { label: "Test Pass Rate", val: mv.test_pass_rate_pct !== null ? `${mv.test_pass_rate_pct}%` : "N/A", sub: `${mv.tests_passed}/${mv.tests_executed} passed` },
-    { label: "Full Rebuild Cost (COCOMO I)", val: `$${fmt(co.estimated_full_rebuild_cost_usd)}`, sub: `${fmt(co.effort_estimate_pm)} person-months` },
-    { label: "Cost Variance (Earned Value)", val: dv2.cost_variance_usd != null ? `${dv2.cost_variance_usd >= 0 ? "+" : "-"}$${fmt(Math.abs(dv2.cost_variance_usd))}` : "N/A", sub: dv2.cpi != null ? `Cost Performance Index: ${dv2.cpi}` : "" },
+    { label: `Production SLOC (${v2})`, val: fmt(c2.main_sloc), sub: `${v1}: ${fmt(c1.main_sloc)} · ${fmt(c2.app_only_main_sloc || c2.main_sloc)} app-only` },
+    { label: "Top-Level Java Types", val: fmt(j2.top_level_types || j2.total_type_declarations), sub: `${fmt(j2.total_type_declarations)} incl. nested (${j2.type_breakdown ? j2.type_breakdown.record : 0} records)` },
+    { label: "Test Line Coverage", val: mv.line_coverage_pct !== null ? `${mv.line_coverage_pct}%` : "N/A", sub: `Branch: ${mv.branch_coverage_pct}% · ${v1}: ${mv1.line_coverage_pct}% (headless)` },
+    { label: "Test Pass Rate", val: mv.test_pass_rate_pct !== null ? `${mv.test_pass_rate_pct}%` : "N/A", sub: `${mv.tests_passed}/${mv.tests_executed} passed (${mv.surefire_suites} suites)` },
+    { label: "IFPUG Function Points", val: fmt((j2.complexity.function_points || {}).afp), sub: `UFP ${(j2.complexity.function_points || {}).ufp} · TCF ${(j2.complexity.function_points || {}).tcf}` },
+    { label: "Full Rebuild (COCOMO I)", val: `$${fmt(co.estimated_full_rebuild_cost_usd)}`, sub: `${fmt(co.effort_estimate_pm)} PM · ${fmt(co.estimated_schedule_months)} mo` },
   ];
   document.getElementById("kpiGrid").innerHTML = kpis
-    .map(k => `<div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div>${k.sub ? `<div class="kpi-sub">${k.sub}</div>` : ""}</div>`)
+    .map(k => `<div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`)
     .join("");
 
   const details = [
@@ -131,7 +183,7 @@ function renderOverview(data) {
     ["Baseline Release", `${v1} (${data.project.versions.v1_date || "—"})`],
     ["Target Release", `${v2} (${data.project.versions.v2_date || "—"})`],
     ["History Span", `${(git.history_span_months / 12).toFixed(1)} years (${git.v2_commit_count.toLocaleString()} commits)`],
-    ["Closed Bug Reports", `${gh.issues.closed_bugs} (median repair: ${fmt(gh.quality.mttr_median_days)} days)`],
+    ["Closed Bug Reports (≤ v6.0.0)", `${gh.issues.closed_bugs} closed (median repair: ${fmt(gh.quality.mttr_median_days)}d)`],
     ["Maintainability / Duplication", `${fmt(j2.complexity.maintainability_index_avg)} / 100 · ${fmt(j2.duplication.duplication_pct)}% dup`],
   ];
   document.getElementById("essentialsGrid").innerHTML = details
@@ -162,19 +214,18 @@ function renderOverview(data) {
   });
   document.getElementById("healthLegend").innerHTML = [
     ["good", "Good"], ["warn", "Warning"], ["risk", "At Risk"], ["info", "Informational"], ["na", "Not Available"],
-  ].filter(([k]) => k !== "na" || counts.na > 0)
-   .map(([k, lbl]) => `<span class="badge badge-${k}">${lbl}: ${counts[k]}</span>`).join("");
+  ].map(([k, lbl]) => `<span class="badge badge-${k}">${lbl}: ${counts[k]}</span>`).join("");
 
   // Highlights
   const highlights = [
-    `<strong>Code changes:</strong> ${git.delta.commits} commits across ${git.delta.files_changed} files (${fmt(git.delta.java_main_churn)} production Java lines changed; ${fmt(dv2.added_loc)} net added lines).`,
-    `<strong>Defects &amp; enhancements:</strong> ${gh.issues.closed_bugs} closed bugs (${gh.quality.dre_proxy_pct}% Defect Removal Efficiency) and ${gh.issues.closed_enhancements}/${gh.issues.closed_enhancements + gh.issues.open_enhancements} enhancements closed.`,
+    `<strong>Code changes:</strong> ${git.delta.commits} commits across ${git.delta.files_changed} files (${fmt(git.delta.java_main_churn)} production Java lines changed; ${fmt(dv2.added_loc)} net added).`,
+    `<strong>Defects &amp; PRs (strict cutoff ≤ ${v2}):</strong> ${gh.issues.closed_bugs} closed bugs (post-release bug #845 excluded); ${gh.review_efficiency.merged_prs_sampled} merged PRs (${gh.review_efficiency.pr_human_code_n} human code, ${gh.review_efficiency.pr_bot_n} bot).`,
     `<strong>Commit traceability:</strong> ${fmt(git.traceability.recent_200_traceability_pct)}% of the latest 200 commits reference an issue ID.`,
-    `<strong>Automated tests:</strong> ${mv.tests_passed}/${mv.tests_executed} passed across ${mv.surefire_suites} suites; JaCoCo line coverage measured across ${mv.jacoco_reports_found} modules.`,
+    `<strong>Automated tests (native display CI):</strong> ${mv.tests_passed}/${mv.tests_executed} passed (100%) across ${mv.surefire_suites} suites; ${mv.line_coverage_pct}% line / ${mv.branch_coverage_pct}% branch coverage.`,
   ];
   document.getElementById("highlightsBox").innerHTML = `<ul>${highlights.map(h => `<li>${h}</li>`).join("")}</ul>`;
 
-  // Basic COCOMO I Mode Comparison & Release Delta Earned Value
+  // Basic COCOMO I Mode Comparison
   const mc = co.mode_comparison || {};
   const modelRows = [
     ["Organic Mode (Selected — small, familiar team, < 50 KSLOC)", mc.organic],
@@ -184,48 +235,109 @@ function renderOverview(data) {
   document.querySelector("#cocomoModelTable tbody").innerHTML = modelRows.map(([name, r], idx) => `
     <tr>
       <td>${idx === 0 ? `<strong>${name}</strong>` : name}</td>
-      <td>${idx === 0 ? `<strong>${fmt(r.pm)}</strong>` : fmt(r.pm)}</td>
-      <td>${fmt(r.tdev_months)}</td>
-      <td>${fmt(r.avg_team_size)}</td>
-      <td>${idx === 0 ? `<strong>$${fmt(r.cost_usd)}</strong>` : `$${fmt(r.cost_usd)}`}</td>
+      <td class="num">${idx === 0 ? `<strong>${fmt(r.pm)}</strong>` : fmt(r.pm)}</td>
+      <td class="num">${fmt(r.tdev_months)}</td>
+      <td class="num">${fmt(r.avg_team_size)}</td>
+      <td class="num">${idx === 0 ? `<strong>$${fmt(r.cost_usd)}</strong>` : `$${fmt(r.cost_usd)}`}</td>
     </tr>
   `).join("");
 
   const deltaItems = [
-    ["Net Added Java Size", `${fmt(dv2.added_loc)} lines (${fmt(dv2.delta_ksloc)} thousand lines)`],
-    ["Planned Release Effort", `${fmt(dv2.effort_pm)} person-months (${fmt(dv2.planned_schedule_days)} days est.)`],
-    ["Observed Active Effort (Proxy)", `${fmt(dv2.actual_effort_pm_proxy)} person-months (${dv2.active_human_days} active dev days)`],
-    ["Benchmark Labor Rate", `$${fmt(co.monthly_rate_usd)} / person-month (Italy loaded rate)`],
-    ["Planned Value (Earned Value)", `$${fmt(dv2.planned_cost_ev_usd)}`],
-    ["Estimated Actual Cost", `$${fmt(dv2.actual_cost_est_ac_usd)}`],
+    ["Net Added Java Size (git / cloc)", `${fmt(dv2.added_loc)} / ${fmt(dv2.cloc_net_delta)} LOC`],
+    ["Planned Release Effort", `${fmt(dv2.effort_pm)} PM (${fmt(dv2.planned_schedule_days)}d est.)`],
+    ["Active Commit-Day Proxy", `${fmt(dv2.actual_effort_pm_proxy)} PM (${dv2.active_human_days} days)`],
+    ["Benchmark Labor Rate", `$${fmt(co.monthly_rate_usd)} / PM (Italy loaded)`],
+    ["Planned Value (EV)", `$${fmt(dv2.planned_cost_ev_usd)}`],
+    ["Actual Cost Proxy (AC)", `$${fmt(dv2.actual_cost_est_ac_usd)}`],
   ];
   document.getElementById("cocomoDeltaGrid").innerHTML = deltaItems
     .map(([k, v]) => `<div class="detail-item"><dt>${k}</dt><dd>${v}</dd></div>`)
     .join("");
 
-  // CK Chart
+  // AC Sensitivity table
+  const acRows = [
+    ["Commit-active days proxy (lower bound)", dv2.actual_effort_pm_proxy, dv2.planned_cost_ev_usd, dv2.actual_cost_est_ac_usd, dv2.cost_variance_usd, dv2.cpi],
+    ["50% sustained allocation", dv2.half_fte_pm, dv2.planned_cost_ev_usd, dv2.half_fte_cost_usd, dv2.half_fte_cv_usd, dv2.half_fte_cpi],
+    ["100% continuous calendar FTE ceiling", dv2.calendar_fte_ceiling_pm, dv2.planned_cost_ev_usd, dv2.fte_ceiling_cost_usd, dv2.fte_ceiling_cv_usd, dv2.fte_ceiling_cpi],
+  ].filter(r => r[1] != null);
+  document.querySelector("#acSensitivityTable tbody").innerHTML = acRows.map(([lbl, pm, ev, ac, cv, cpi]) => `
+    <tr>
+      <td>${lbl}</td>
+      <td class="num">${fmt(pm)}</td>
+      <td class="num">$${fmt(ev)}</td>
+      <td class="num">$${fmt(ac)}</td>
+      <td class="num"><strong>${cv >= 0 ? "+" : "-"}$${fmt(Math.abs(cv))}</strong></td>
+      <td class="num">${fmt(cpi)}</td>
+    </tr>
+  `).join("");
+
+  // Whole-program Halstead table
+  const h1 = (data.details.java.v1.complexity || {}).halstead || {};
+  const h2 = (j2.complexity || {}).halstead || {};
+  document.getElementById("thHalV1").textContent = v1;
+  document.getElementById("thHalV2").textContent = v2;
+  const hRows = [
+    ["Distinct operators", "μ₁", h1.n1, h2.n1, 0],
+    ["Distinct operands", "μ₂", h1.n2, h2.n2, 0],
+    ["Total operator occurrences", "N₁", h1.N1, h2.N1, 0],
+    ["Total operand occurrences", "N₂", h1.N2, h2.N2, 0],
+    ["Program vocabulary", "μ = μ₁ + μ₂", h1.vocabulary, h2.vocabulary, 0],
+    ["Program length", "N = N₁ + N₂", h1.length, h2.length, 0],
+    ["Estimated length", "N̂ = μ₁·log₂(μ₁) + μ₂·log₂(μ₂)", h1.estimated_length, h2.estimated_length, 2],
+    ["Purity ratio", "PR = N̂ / N", h1.purity_ratio, h2.purity_ratio, 4],
+    ["Program volume", "V = N·log₂(μ)", h1.volume, h2.volume, 2],
+    ["Program difficulty", "D = (μ₁/2)·(N₂/μ₂)", h1.difficulty, h2.difficulty, 2],
+    ["Program level", "L = 1 / D", h1.program_level, h2.program_level, 6],
+    ["Intelligence content", "I = V / D", h1.intelligence_content, h2.intelligence_content, 2],
+    ["Programming effort", "E = V × D", h1.effort, h2.effort, 0],
+    ["Programming time (hours)", "T = E / 18 (sec) ÷ 3600", h1.programming_time_hours, h2.programming_time_hours, 2],
+    ["Estimated delivered bugs", "B = E^(2/3) / 3000", h1.estimated_bugs, h2.estimated_bugs, 2],
+  ];
+  document.querySelector("#halsteadTable tbody").innerHTML = hRows.map(([name, sym, a, b, dg]) => `
+    <tr>
+      <td>${name}</td>
+      <td><code>${sym}</code></td>
+      <td class="num">${fmt(a, dg)}</td>
+      <td class="num"><strong>${fmt(b, dg)}</strong></td>
+    </tr>
+  `).join("");
+
+  // Per-module Surefire & JaCoCo table
+  const pms = mv.per_module || [];
+  document.querySelector("#moduleTestTable tbody").innerHTML = pms.map(m => {
+    const failCnt = (m.tests_failures || 0) + (m.tests_errors || 0);
+    const cls = failCnt > 0 ? "badge-risk" : "badge-good";
+    return `
+      <tr>
+        <td><strong>${m.module}</strong></td>
+        <td class="num">${m.suites}</td>
+        <td class="num">${m.tests_passed}/${m.tests_executed}</td>
+        <td class="num">${m.tests_skipped}</td>
+        <td class="num">${m.tests_failures} / ${m.tests_errors}</td>
+        <td class="num"><span class="badge ${cls}">${m.pass_rate_pct != null ? m.pass_rate_pct.toFixed(1) + "%" : "N/A"}</span></td>
+        <td class="num">${m.line_coverage_pct != null ? `${m.line_coverage_pct.toFixed(2)}% (${m.jacoco_line_covered}/${m.jacoco_line_total})` : "N/A"}</td>
+        <td class="num">${m.branch_coverage_pct != null ? `${m.branch_coverage_pct.toFixed(2)}%` : "n/a"}</td>
+      </tr>`;
+  }).join("");
+
+  // CK Chart with inline value labels
   const ck1 = data.details.java.v1.ck_metrics;
   const ck2 = j2.ck_metrics;
   destroyChart("overviewCkChart");
   charts.overviewCkChart = new Chart(document.getElementById("overviewCkChart"), {
     type: "bar",
+    plugins: [barValuePlugin],
     data: {
-      labels: [
-        "Weighted Methods (WMC)",
-        "Inheritance Depth (DIT max)",
-        "Children (NOC)",
-        "Coupling (CBO)",
-        "Response (RFC)",
-        "Lack of Cohesion (LCOM* ×10)",
-      ],
+      labels: ["WMC (avg)", "DIT (max)", "NOC (avg)", "CBO (avg int.)", "RFC (avg)", "LCOM* (×10)"],
       datasets: [
-        { label: v1, data: [ck1.wmc_avg, ck1.dit_max, ck1.noc_avg, ck1.cbo_avg, ck1.rfc_avg, +(ck1.lcom_avg * 10).toFixed(2)], backgroundColor: "#CFCFC9" },
-        { label: v2, data: [ck2.wmc_avg, ck2.dit_max, ck2.noc_avg, ck2.cbo_avg, ck2.rfc_avg, +(ck2.lcom_avg * 10).toFixed(2)], backgroundColor: "#1F6FEB" },
+        { label: v1, data: [ck1.wmc_avg, ck1.dit_max, ck1.noc_avg, ck1.cbo_avg, ck1.rfc_avg, +(ck1.lcom_avg * 10).toFixed(2)], backgroundColor: "#CFCFC9", borderRadius: 3 },
+        { label: v2, data: [ck2.wmc_avg, ck2.dit_max, ck2.noc_avg, ck2.cbo_avg, ck2.rfc_avg, +(ck2.lcom_avg * 10).toFixed(2)], backgroundColor: "#1F6FEB", borderRadius: 3 },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 20 } },
       scales: {
         x: { grid: { display: false }, ticks: { color: "#52504A" } },
         y: { beginAtZero: true, grid: { color: "#E9E9E7" }, ticks: { color: "#52504A" } },
@@ -258,28 +370,50 @@ function renderMetricsTable(data) {
 
   document.getElementById("metricsCountLabel").textContent = `${filtered.length} of ${data.metrics.length}`;
 
-  document.querySelector("#metricsTable tbody").innerHTML = filtered.map(m => `
-    <tr>
-      <td><strong>${m.id}</strong></td>
-      <td>${m.category}</td>
-      <td>
-        <strong>${m.name}</strong>
-        <div class="unit-sub">${UNIT_LABELS[m.unit] || m.unit}</div>
-      </td>
-      <td><code>${m.goal} / ${m.question}</code></td>
-      <td>${fmtMetricValue(m.v1, m.unit)}</td>
-      <td><strong>${fmtMetricValue(m.v2, m.unit)}</strong></td>
-      <td>${fmtDelta(m.delta, m.unit)}</td>
-      <td>${m.tool}</td>
-      <td>${m.benchmark}</td>
-      <td><span class="badge badge-${m.status}">${statusLabel(m.status)}</span></td>
-      <td class="note-col">${m.note || ""}</td>
-    </tr>
-  `).join("");
+  const tbody = document.querySelector("#metricsTable tbody");
+  tbody.innerHTML = filtered.map(m => {
+    const isOpen = expandedMetrics.has(m.id);
+    return `
+      <tr id="metric-row-${m.id}" class="metric-row" data-mid="${m.id}">
+        <td><strong>${m.id}</strong></td>
+        <td>
+          <strong>${m.name}</strong>
+          <div class="cat-tag">${m.category} · ${UNIT_LABELS[m.unit] || m.unit}</div>
+        </td>
+        <td><code>${m.goal}/${m.question}</code></td>
+        <td class="num">${fmtMetricValue(m.v1, m.unit)}</td>
+        <td class="num"><strong>${fmtMetricValue(m.v2, m.unit)}</strong></td>
+        <td class="num">${fmtDelta(m.delta, m.unit)}</td>
+        <td>${m.benchmark}</td>
+        <td><span class="badge badge-${m.status}">${statusLabel(m.status)}</span></td>
+        <td><button type="button" class="expand-btn" data-mid="${m.id}">${isOpen ? "Hide" : "Info"}</button></td>
+      </tr>
+      ${isOpen ? `
+      <tr class="metric-detail-row">
+        <td colspan="9">
+          <div>${m.note || "No additional notes."}</div>
+          <div class="detail-meta">
+            <span><strong>Tool:</strong> ${m.tool}</span>
+            <span><strong>Category:</strong> ${m.category}</span>
+            <span><strong>Unit:</strong> ${m.unit}</span>
+          </div>
+        </td>
+      </tr>` : ""}`;
+  }).join("");
+
+  tbody.querySelectorAll("tr.metric-row").forEach(tr => {
+    tr.addEventListener("click", (e) => {
+      const mid = tr.dataset.mid;
+      if (expandedMetrics.has(mid)) expandedMetrics.delete(mid);
+      else expandedMetrics.add(mid);
+      renderMetricsTable(DATA);
+    });
+  });
 }
 
 function renderGQM(data) {
-  document.getElementById("gqmContainer").innerHTML = data.gqm_goals.map(g => `
+  const container = document.getElementById("gqmContainer");
+  container.innerHTML = data.gqm_goals.map(g => `
     <div class="panel gqm-goal">
       <h2>${g.id}: ${g.purpose} ${g.issue}</h2>
       <div class="gqm-meta"><strong>Object:</strong> ${g.object} · <strong>Viewpoint:</strong> ${g.viewpoint}</div>
@@ -290,8 +424,12 @@ function renderGQM(data) {
             <div class="gqm-q-title">${q.id} — ${q.text}</div>
             <ul class="gqm-m-list">
               ${linked.map(m => `
-                <li class="gqm-m-item">
+                <li class="gqm-m-item" data-jump="${m.id}" title="Click to inspect ${m.id} details">
                   <span><strong>${m.id}</strong> ${m.name}</span>
+                  <span class="gqm-m-right">
+                    <span class="gqm-m-val">${fmtMetricValue(m.v2, m.unit)}</span>
+                    <span class="badge badge-${m.status}">${statusLabel(m.status)}</span>
+                  </span>
                 </li>
               `).join("")}
             </ul>
@@ -299,6 +437,42 @@ function renderGQM(data) {
       }).join("")}
     </div>
   `).join("");
+
+  container.querySelectorAll(".gqm-m-item").forEach(item => {
+    item.addEventListener("click", () => jumpToMetric(item.dataset.jump));
+  });
+}
+
+function renderChurnChart(data) {
+  const includeI18n = document.getElementById("includeI18nToggle").checked;
+  let churn = data.details.git.delta.top_churn_modules.slice();
+  if (!includeI18n) {
+    churn = churn.filter(m => m.module !== "pdfsam-i18n");
+  }
+  churn = churn.slice(0, 10);
+  destroyChart("moduleChurnChart");
+  charts.moduleChurnChart = new Chart(document.getElementById("moduleChurnChart"), {
+    type: "bar",
+    data: {
+      labels: churn.map(m => m.module),
+      datasets: [{
+        label: "Lines Changed",
+        data: churn.map(m => m.churn),
+        backgroundColor: churn.map(m => m.module === "pdfsam-i18n" ? "#8C8A84" : "#1B5E36"),
+        borderRadius: 3,
+      }],
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: "#E9E9E7" }, ticks: { color: "#52504A" } },
+        y: { grid: { display: false }, ticks: { color: "#2F2E2B" } },
+      },
+      plugins: { legend: { display: false } },
+    },
+  });
 }
 
 function renderHotspots(data) {
@@ -309,7 +483,7 @@ function renderHotspots(data) {
     type: "bar",
     data: {
       labels: mods.map(m => m.module),
-      datasets: [{ label: "Source Lines of Code", data: mods.map(m => m.sloc), backgroundColor: "#1F6FEB" }],
+      datasets: [{ label: "Source Lines of Code", data: mods.map(m => m.sloc), backgroundColor: "#1F6FEB", borderRadius: 3 }],
     },
     options: {
       indexAxis: "y",
@@ -323,37 +497,34 @@ function renderHotspots(data) {
     },
   });
 
-  const churn = data.details.git.delta.top_churn_modules.slice(0, 10);
-  destroyChart("moduleChurnChart");
-  charts.moduleChurnChart = new Chart(document.getElementById("moduleChurnChart"), {
-    type: "bar",
-    data: {
-      labels: churn.map(m => m.module),
-      datasets: [{ label: "Lines Changed", data: churn.map(m => m.churn), backgroundColor: "#63615B" }],
-    },
-    options: {
-      indexAxis: "y",
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: { grid: { color: "#E9E9E7" }, ticks: { color: "#52504A" } },
-        y: { grid: { display: false }, ticks: { color: "#2F2E2B" } },
-      },
-      plugins: { legend: { display: false } },
-    },
-  });
+  renderChurnChart(data);
 
   document.querySelector("#hotspotComplexTable tbody").innerHTML = j2.hotspots.top_complex.map(c => `
     <tr>
-      <td><strong>${c.name}</strong></td><td>${c.module}</td><td>${c.sloc}</td><td>${c.methods}</td>
-      <td><strong>${c.wmc}</strong></td><td>${c.cc_max_method}</td><td>${c.cbo}</td><td>${c.rfc}</td><td>${c.lcom}</td><td>${c.mi}</td>
+      <td><strong>${c.name}</strong></td>
+      <td class="mod-cell">${c.module}</td>
+      <td class="num">${c.sloc}</td>
+      <td class="num">${c.methods}</td>
+      <td class="num"><strong>${c.wmc}</strong></td>
+      <td class="num">${c.cc_max_method}</td>
+      <td class="num">${c.cbo}</td>
+      <td class="num">${c.rfc}</td>
+      <td class="num">${c.lcom.toFixed(3)}</td>
+      <td class="num">${c.mi.toFixed(2)}</td>
     </tr>
   `).join("");
 
   document.querySelector("#hotspotCoupledTable tbody").innerHTML = j2.hotspots.top_coupled.map(c => `
     <tr>
-      <td><strong>${c.name}</strong></td><td>${c.module}</td><td>${c.sloc}</td>
-      <td><strong>${c.cbo}</strong></td><td>${c.rfc}</td><td>${c.wmc}</td><td>${c.dit}</td><td>${c.noc}</td><td>${c.mi}</td>
+      <td><strong>${c.name}</strong></td>
+      <td class="mod-cell">${c.module}</td>
+      <td class="num">${c.sloc}</td>
+      <td class="num"><strong>${c.cbo}</strong></td>
+      <td class="num">${c.rfc}</td>
+      <td class="num">${c.wmc}</td>
+      <td class="num">${c.dit}</td>
+      <td class="num">${c.noc}</td>
+      <td class="num">${c.mi.toFixed(2)}</td>
     </tr>
   `).join("");
 }
@@ -392,6 +563,10 @@ document.getElementById("sidebarToggle").addEventListener("click", (e) => {
 
 ["searchInput", "categoryFilter", "statusFilter"].forEach(id => {
   document.getElementById(id).addEventListener("input", () => DATA && renderMetricsTable(DATA));
+});
+
+document.getElementById("includeI18nToggle").addEventListener("change", () => {
+  if (DATA) renderChurnChart(DATA);
 });
 
 document.getElementById("refreshBtn").addEventListener("click", async () => {
