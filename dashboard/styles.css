@@ -40,8 +40,8 @@ html, body { height: 100%; margin: 0; }
 
 body {
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 14.5px;
+  line-height: 1.55;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -283,17 +283,17 @@ pre {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
-  margin-bottom: 16px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
 }
 .panel h2 {
-  margin: 0 0 14px 0;
-  font-size: 15px;
+  margin: 0 0 12px 0;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--text);
 }
 
-/* KPI Grid — balanced 3x2 grid on desktop */
+/* KPI Grid: balanced 3x2 grid on desktop */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -423,7 +423,7 @@ table {
   font-size: 12.5px;
 }
 th, td {
-  padding: 8px 9px;
+  padding: 10px 11px;
   text-align: left;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
@@ -617,30 +617,6 @@ tbody tr:hover { background: var(--surface-subtle); }
   .topbar { padding: 0 12px 0 8px; }
 }
 
-/* Sidebar Demo Tip */
-.sidebar-foot {
-  margin-top: auto;
-  padding: 12px 10px 4px 10px;
-  border-top: 1px solid var(--border);
-  font-size: 11.5px;
-  color: var(--muted);
-  line-height: 1.45;
-}
-.sidebar-foot-title {
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 10.5px;
-  margin-bottom: 4px;
-}
-.sidebar-foot p { margin: 0; }
-.dotted-hint {
-  border-bottom: 1.5px dotted var(--accent);
-  color: var(--text);
-  font-weight: 600;
-}
-
 /* Acronym Tooltip */
 abbr.acr {
   text-decoration: none;
@@ -690,21 +666,21 @@ abbr.acr:focus-visible {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 5px;
-  padding: 9px 11px;
+  padding: 12px 14px;
 }
 .interp-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 .interp-box p {
   margin: 0;
-  font-size: 12.2px;
+  font-size: 13px;
   color: var(--text);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 @media (max-width: 980px) {
   .interp-grid { grid-template-columns: 1fr; }
@@ -838,34 +814,4 @@ abbr.acr:focus-visible {
   line-height: 1.45;
   background: #F8FAFC;
   padding: 14px 16px 20px;
-}
-
-/* Presentation Mode (for classroom projector demos) */
-body.present-mode {
-  font-size: 16px;
-}
-body.present-mode .sidebar {
-  margin-left: -232px;
-}
-body.present-mode .content {
-  max-width: 1420px;
-  padding: 26px 44px 56px 44px;
-}
-body.present-mode .page-title {
-  font-size: 32px;
-}
-body.present-mode .kpi-val {
-  font-size: 29px;
-}
-body.present-mode table {
-  font-size: 14px;
-}
-body.present-mode th {
-  font-size: 12px;
-}
-body.present-mode #presentBtn {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-  color: var(--accent-hover);
-  font-weight: 600;
 }

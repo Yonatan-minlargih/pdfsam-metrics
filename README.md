@@ -1,4 +1,4 @@
-# PDFsam Basic — Software Metrics Aggregator Dashboard (SEng5053)
+# PDFsam Basic: Software Metrics Aggregator Dashboard (SEng5053)
 
 Lightweight pipeline and interactive web dashboard for the **Software Metrics-Based Quality Assessment and Improvement** group project (SEng5053, 5th Year, 2026/2027 Semester I).
 
@@ -19,20 +19,19 @@ Lightweight pipeline and interactive web dashboard for the **Software Metrics-Ba
 - **Cost & Effort Metrics (4):** Review Efficiency (strict release-date cutoff separating `dependabot[bot]` & `.po` translation PRs from human code PRs), Effort Estimate (Basic COCOMO I Organic Mode), Schedule Variance, Cost Variance (`EV − AC` with 3-scenario AC sensitivity: commit-day proxy, 50% FTE, 100% FTE ceiling)
 
 ## Architecture
-- `collector/AstAnalyzer.java` — real Java 21/25 AST analyzer powered by `javaparser-core:3.26.4`
-- `collector/java_metrics_wrapper.py` — invokes `AstAnalyzer.java` + evaluates `config/function_points_spec.json`
-- `collector/cloc_wrapper.py` — wraps `cloc` with `module-info.java` & `pdfsam-test` breakdown
-- `collector/git_miner.py` — wraps `git` (commits, history span, production Java churn, active human dev days, traceability)
-- `collector/github_issues_miner.py` — strict release-date snapshot miner (zero post-release leakage)
-- `collector/maven_test_wrapper.py` — parses Maven Surefire & JaCoCo XML with per-module breakdown & failure root causes
-- `collector/effort_cost_calculator.py` — Basic COCOMO I (Organic Mode) + gross/net delta notes + 3-scenario AC sensitivity
-- `collector/aggregate.py` — runs all collectors across `v5.4.5` and `v6.0.0` via temporary `git worktree` checkouts
-- `config/function_points_spec.json` — auditable IFPUG 4.x user-view inventory & 14 GSC ratings
-- `server.py` — zero-dependency Python HTTP server (`/api/metrics`, `/api/export/csv`, `/api/raw/<file>`, `/api/run`) with no-cache headers
-- `dashboard/` — presentation-ready HTML/CSS/JS + Chart.js dashboard featuring:
-  - **5 tabs:** Overview, All 27 Metrics (with **Why / How / Interpretation** drawers), Goal–Question–Metric (clickable rows), Charts & Hotspots (with `Include i18n (.po)` toggle), and **Pipeline & Tools** (visual 6-stage flow, live **Inspect JSON** raw tool output modal, Before/After audit corrections, recommendations & acronym glossary)
-  - **Interactive acronym tooltips** (hover or keyboard-focus any dotted acronym across the entire site for its expansion and plain-English definition)
-  - **Present Mode** toggle for larger classroom/projector readability
+- `collector/AstAnalyzer.java`: real Java 21/25 AST analyzer powered by `javaparser-core:3.26.4`
+- `collector/java_metrics_wrapper.py`: invokes `AstAnalyzer.java` + evaluates `config/function_points_spec.json`
+- `collector/cloc_wrapper.py`: wraps `cloc` with `module-info.java` & `pdfsam-test` breakdown
+- `collector/git_miner.py`: wraps `git` (commits, history span, production Java churn, active human dev days, traceability)
+- `collector/github_issues_miner.py`: strict release-date snapshot miner (zero post-release leakage)
+- `collector/maven_test_wrapper.py`: parses Maven Surefire & JaCoCo XML with per-module breakdown & failure root causes
+- `collector/effort_cost_calculator.py`: Basic COCOMO I (Organic Mode) + gross/net delta notes + 3-scenario AC sensitivity
+- `collector/aggregate.py`: runs all collectors across `v5.4.5` and `v6.0.0` via temporary `git worktree` checkouts
+- `config/function_points_spec.json`: auditable IFPUG 4.x user-view inventory & 14 GSC ratings
+- `server.py`: zero-dependency Python HTTP server (`/api/metrics`, `/api/export/csv`, `/api/raw/<file>`, `/api/run`) with no-cache headers
+- `dashboard/`: clean HTML/CSS/JS + Chart.js dashboard featuring:
+  - **5 tabs:** Overview, All 27 Metrics (with **Why It Matters / How It Was Measured / What It Means** drawers), Goal–Question–Metric (clickable rows), Charts & Hotspots (with `Include i18n (.po)` toggle), and **Pipeline & Tools** (visual 6-stage flow, live **Inspect** raw tool output modal, Before/After review corrections, recommendations & acronym glossary)
+  - **Interactive acronym tooltips** (hover or keyboard-focus any dotted acronym across the entire site for its expansion and short explanation)
 
 ## Quick Start (Windows PowerShell)
 
@@ -60,6 +59,6 @@ Lightweight pipeline and interactive web dashboard for the **Software Metrics-Ba
    - Note that `pdfsam/pom.xml` pins `javafx-monocle:21` against `javafx:25.0.2` in `v6.0.0`, which causes TestFX UI failures when headless Monocle is forced on JDK 25.
 
 ## Generated Deliverables (`data/`)
-- `data/aggregated_metrics.json` — unified dataset for dashboard & report
-- `data/metrics_summary.csv` — spreadsheet export of all 27 metrics
-- `data/raw/*.json` — raw outputs from each wrapped tool (Deliverable #2)
+- `data/aggregated_metrics.json`: unified dataset for dashboard & report
+- `data/metrics_summary.csv`: spreadsheet export of all 27 metrics
+- `data/raw/*.json`: raw outputs from each wrapped tool
